@@ -11,9 +11,17 @@
   linear-gradient(var(--focus),var(--focus)) bottom left/12px 2px no-repeat,linear-gradient(var(--focus),var(--focus)) bottom left/2px 12px no-repeat,
   linear-gradient(var(--focus),var(--focus)) bottom right/12px 2px no-repeat,linear-gradient(var(--focus),var(--focus)) bottom right/2px 12px no-repeat}
 
+/* The cut corner, Kante's mark, is written once. --cut-shape is the box with its top-right corner cut
+   --cut deep, --cut-shape-2 the same with the bottom-left corner cut too (dialog, install box, talk).
+   A surface takes it with clip-path:var(--cut-shape) and sets its depth with --cut: --chamfer by
+   default (boxes), --cut-m for buttons, tiles, tabs and menus, --cut-s for small parts. A surface that
+   gives the cut up says clip-path:none. .btn has its own two-cut path (--c1, --c2), which animates. */
+*{--cut:var(--chamfer);
+  --cut-shape:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,0 100%);
+  --cut-shape-2:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
 /* Boxes share one shape: only the top-right corner is cut. */
-.ch,.install-card,.hero-shot,.shots img,.feat,.callout,.codeblock,.table-wrap{
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+.ch,.hero-shot,.shots img,.feat,.callout,.codeblock,.table-wrap{
+  clip-path:var(--cut-shape)}
 
 /* ── Nav: sticky; the project name fades in once the hero has left the viewport ── */
 .nav{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg-void) 92%,transparent);backdrop-filter:blur(8px);
@@ -65,7 +73,7 @@ main,.foot{position:relative;z-index:1}
 .hero-side{display:flex;flex-direction:column;gap:1.4rem;padding-bottom:.8rem}
 
 /* ── Install box (yellow) ── */
-.install-card{--chamfer:16px;clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,var(--chamfer) 100%,0 calc(100% - var(--chamfer)));background:var(--yellow);color:var(--bg-void);padding:1.9rem 1.9rem 2rem;display:flex;flex-direction:column;gap:1rem}
+.install-card{--chamfer:16px;clip-path:var(--cut-shape-2);background:var(--yellow);color:var(--bg-void);padding:1.9rem 1.9rem 2rem;display:flex;flex-direction:column;gap:1rem}
 .install-card label{font-family:var(--font-heading);font-weight:700;font-size:1rem;letter-spacing:.18em;text-transform:uppercase}
 .cmd-row{display:flex;gap:.5rem;align-items:stretch}
 .cmd-box{flex:1;background:var(--bg-void);color:var(--yellow);padding:.85rem 1rem;font-family:var(--font-mono);
@@ -122,8 +130,8 @@ main,.foot{position:relative;z-index:1}
 .btn:disabled,.btn[aria-disabled="true"]{--bc:var(--bg2);background-color:var(--bg1);color:var(--fg3);cursor:not-allowed;transform:none;filter:none}
 .btn-outline:disabled,.btn-data:disabled,.btn-quiet:disabled{background-color:transparent}
 /* busy (A08): marching hazard stripes in the fill */
-.btn.is-busy{cursor:progress;background-image:repeating-linear-gradient(-45deg,var(--primary) 0 10px,var(--yellow-lo) 10px 20px);background-size:28.28px 28.28px}
-:is(.btn-outline,.btn-ghost,.btn-data).is-busy{background-image:repeating-linear-gradient(-45deg,transparent 0 10px,var(--bg1) 10px 20px)}
+.btn.is-busy{cursor:progress;--march:repeating-linear-gradient(-45deg,var(--primary) 0 10px,var(--yellow-lo) 10px 20px);background-image:var(--march);background-size:28.28px 28.28px}
+:is(.btn-outline,.btn-ghost,.btn-data).is-busy{--march:repeating-linear-gradient(-45deg,transparent 0 10px,var(--bg1) 10px 20px)}
 /* Outlined buttons draw their cut as one unrepeated image: busy, the stripes fill the whole button */
 :is(.btn-outline,.btn-ghost,.btn-data).is-busy{background-repeat:repeat;background-position:0 0}
 .btn-group{display:inline-flex;flex-wrap:wrap}
@@ -176,7 +184,7 @@ main,.foot{position:relative;z-index:1}
 .showcase li{position:relative;padding-left:1.1rem;color:var(--fg2);font-size:.92rem}
 .showcase li::before{content:"";position:absolute;left:0;top:.62em;width:.4rem;height:.4rem;background:var(--yellow)}
 .showcase figure{position:relative;background:var(--bg-panel);border:1px solid var(--bg1);
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .showcase figure img{display:block;width:100%;max-height:30rem;object-fit:cover;object-position:top left}
 .showcase figure.native{display:flex;flex-direction:column;align-items:center}
 .showcase figure.native img{width:auto;max-width:100%;max-height:none;margin:1.1rem auto}
@@ -209,7 +217,7 @@ main,.foot{position:relative;z-index:1}
 .section .release-group li::before{content:"";position:absolute;left:0;top:.62em;width:.35rem;height:.35rem;background:var(--kind,var(--fg3))}
 .release-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));gap:1rem}
 .release-shots figure{position:relative;margin:0;background:var(--bg-panel);border:1px solid var(--bg1);
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .release-shots figure>img,.release-shots figure>svg{display:block;width:100%;height:auto}
 .release-shots figcaption{padding:.5rem .8rem;border-top:1px solid var(--bg1);font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
 .release-notes{font-family:var(--font-mono);font-size:.78rem}
@@ -224,7 +232,7 @@ details.changelog-more .release:first-child .release-version{color:var(--fg1)}
 .flow{display:flex;align-items:stretch;gap:0;margin-bottom:1rem}
 .flow-node{flex:1;background:var(--bg-panel);border-top:4px solid var(--bg2);padding:1rem 1.1rem 1.2rem;
   display:flex;flex-direction:column;gap:.3rem;
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .flow-node.hl{border-top-color:var(--yellow)}
 .flow-node b{font-family:var(--font-heading);font-size:1.15rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--fg0)}
 .flow-node span{font-size:.82rem;color:var(--fg2);line-height:1.45}
@@ -247,7 +255,7 @@ details.changelog-more .release:first-child .release-version{color:var(--fg1)}
 /* ── FAQ: native details/summary ── */
 .faq{display:flex;flex-direction:column;gap:.6rem}
 .faq details{background:var(--bg-panel);border-top:4px solid var(--bg2);padding:.2rem 1.1rem;
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .faq details[open]{border-top-color:var(--yellow)}
 .faq summary{cursor:pointer;padding:.8rem 0;font-family:var(--font-heading);font-weight:600;font-size:1.15rem;letter-spacing:.02em;color:var(--fg0);list-style:none}
 .faq summary::-webkit-details-marker{display:none}
@@ -369,14 +377,15 @@ a.feat:focus-visible::after{inset:6px;background:var(--brk)}
    misleading), so they restore the dark values locally. Group colours:
    green = --aqua, yellow = --yellow, red = --red; status is never colour alone. */
 .stage,.tile-img,.strip button{--bg0:#282828;--bg1:#3c3836;--bg2:#504945;--bg-hard:#1d2021;--bg-void:#141312;
-  --fg2:#d5c4a1;--fg3:#a89984;--aqua:#8ec07c;--yellow:#fabd2f;--red:#fb4934;--blue:#83a598;--purple:#d3869b;--orange:#fe8019;--cyan:#5ccfc4;--cyan-tint:#1e2b2a;
-  --scrim:rgba(20,19,18,.62);--grid:rgba(251,241,199,.22)}
+  --fg2:#d5c4a1;--fg3:#a89984;--aqua:#8ec07c;--yellow:#fabd2f;--red:#fb4934;--danger:var(--red);--warn:var(--orange);--info:var(--cyan);--blue:#83a598;--purple:#d3869b;--orange:#fe8019;--cyan:#5ccfc4;--cyan-tint:#1e2b2a;
+  --scrim:rgba(20,19,18,.62);--grid:rgba(251,241,199,.22);
+  --rev-white:var(--rev-dark-white);--rev-blue:var(--rev-dark-blue);--rev-pink:var(--rev-dark-pink);--rev-yellow:var(--rev-dark-yellow);--rev-green:var(--rev-dark-green);--rev-goldenrod:var(--rev-dark-goldenrod);--rev-buff:var(--rev-dark-buff);--rev-salmon:var(--rev-dark-salmon);--rev-cherry:var(--rev-dark-cherry)}
 
 /* 0 · Buttons: see "Buttons" above; they work as <a> and <button>. */
 
 /* 1 · Bildkachel */
 .tile{--tier:var(--aqua);position:relative;display:flex;flex-direction:column;text-align:left;cursor:pointer;background:var(--bg-panel);border:0;border-top:4px solid var(--tier);padding:0;
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .tile[data-tier="green"]{--tier:var(--aqua)}.tile[data-tier="yellow"]{--tier:var(--warn)}.tile[data-tier="red"]{--tier:var(--red)}
 /* Colour labels: data-label names a colour that is the data itself (e.g. the darktable / Lightroom
    colour label Kader writes), not a tier, so "yellow" stays yellow. Tiers (data-tier) carry meaning */
@@ -384,6 +393,15 @@ a.feat:focus-visible::after{inset:6px;background:var(--brk)}
 :is(.tile,.band,.strip button)[data-label="red"]{--tier:var(--red)}:is(.tile,.band,.strip button)[data-label="blue"]{--tier:var(--blue)}
 :is(.tile,.band,.strip button)[data-label="purple"]{--tier:var(--purple)}
 :is(.tile,.band,.strip button)[data-label="orange"]{--tier:var(--orange)}:is(.tile,.band,.strip button)[data-label="cyan"]{--tier:var(--cyan)}
+:is(.tile,.band,.strip button)[data-revision="white"]{--tier:var(--rev-white)}
+:is(.tile,.band,.strip button)[data-revision="blue"]{--tier:var(--rev-blue)}
+:is(.tile,.band,.strip button)[data-revision="pink"]{--tier:var(--rev-pink)}
+:is(.tile,.band,.strip button)[data-revision="yellow"]{--tier:var(--rev-yellow)}
+:is(.tile,.band,.strip button)[data-revision="green"]{--tier:var(--rev-green)}
+:is(.tile,.band,.strip button)[data-revision="goldenrod"]{--tier:var(--rev-goldenrod)}
+:is(.tile,.band,.strip button)[data-revision="buff"]{--tier:var(--rev-buff)}
+:is(.tile,.band,.strip button)[data-revision="salmon"]{--tier:var(--rev-salmon)}
+:is(.tile,.band,.strip button)[data-revision="cherry"]{--tier:var(--rev-cherry)}
 .tile::after{content:"";position:absolute;inset:0;border:2px solid transparent;pointer-events:none;transition:border-color .12s}
 .tile:hover::after{border-color:var(--bg2)}
 .tile:focus-visible{outline:0}.tile:focus-visible::after{border-color:transparent;inset:5px;background:var(--brk)}
@@ -498,7 +516,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .pill[data-state="failed"]{--c:var(--red)}.pill[data-state="failed"]::before{content:"✕";width:auto;height:auto;background:none;font-size:.75rem;line-height:1}
 .progress{display:flex;flex-direction:column;gap:.45rem}
 .progress-head{display:flex;justify-content:space-between;gap:1rem;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2);font-variant-numeric:tabular-nums}
-.progress-bar{display:flex;height:8px;background:var(--bg-hard)}
+.progress-bar{position:relative;isolation:isolate;overflow:hidden;display:flex;height:8px;background:var(--bg-hard)}
 .progress-bar>i{display:block;height:100%;background:var(--primary);width:var(--p)}
 .progress-segs{display:flex;gap:3px}
 .progress-segs>i{flex:1;height:10px;background:var(--bg-hard)}
@@ -507,7 +525,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .progress-bar.is-indeterminate{background:repeating-linear-gradient(-45deg,var(--yellow) 0 8px,var(--bg-hard) 8px 16px);background-size:22.63px 22.63px}
 .progress-bar>i[data-tier="green"]{background:var(--aqua)}.progress-bar>i[data-tier="yellow"]{background:var(--warn)}.progress-bar>i[data-tier="red"]{background:var(--red)}
 .toast{position:relative;overflow:hidden;background:var(--bg-panel);border-top:4px solid var(--info);padding:.7rem 1rem;display:flex;align-items:center;gap:.8rem;font-family:var(--font-mono);font-size:.75rem;letter-spacing:.04em;color:var(--fg1);max-width:26rem;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .toast[data-kind="ok"]{border-top-color:var(--aqua)}.toast[data-kind="warn"]{border-top-color:var(--warn)}.toast[data-kind="error"]{border-top-color:var(--danger)}
 /* Remaining time: a 2px line in the kind's colour, shrinking over --life (A14) */
 .toast-life{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--info);transform-origin:left}
@@ -518,7 +536,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .scrim.is-fixed{position:fixed}
 .scrim[hidden]{display:none}
 .dialog{background:var(--bg-panel);border-top:4px solid var(--yellow);padding:1.4rem 1.5rem 1.5rem;display:flex;flex-direction:column;gap:1rem;max-width:30rem;width:100%;
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,var(--chamfer) 100%,0 calc(100% - var(--chamfer)))}
+  clip-path:var(--cut-shape-2)}
 .dialog.is-danger{border-top-color:var(--danger)}
 .dialog h3{font-family:var(--font-heading);font-weight:700;font-size:var(--title-m);text-transform:uppercase;letter-spacing:var(--title-track);color:var(--fg0);line-height:1.05}
 .dialog-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
@@ -534,12 +552,12 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .tabs{position:relative;display:flex;flex-wrap:wrap;gap:2px;border-bottom:2px solid var(--bg2)}
 .tabs button,.tabs a{position:relative;z-index:1;min-height:var(--h-m);display:inline-flex;align-items:center;padding:0 1.2rem;background:var(--bg1);border:0;color:var(--fg3);cursor:pointer;
   font-family:var(--font-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .tabs :is(button,a):hover{color:var(--fg0);text-decoration:none}
 .tabs :is(button,a)[aria-selected="true"],.tabs :is(button,a)[aria-current="page"]{background:var(--primary);color:var(--on-primary)}
 .tabs :is(button,a):focus-visible{outline:none;box-shadow:inset 0 -3px 0 var(--focus)}
 .tabs.has-ind :is(button,a)[aria-selected="true"],.tabs.has-ind :is(button,a)[aria-current="page"]{background:transparent}
-.tabs-ind{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--primary);clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%);pointer-events:none}
+.tabs-ind{position:absolute;top:0;bottom:0;left:0;width:0;background:var(--primary);--cut:var(--cut-m);clip-path:var(--cut-shape);pointer-events:none}
 .tabs .count{margin-left:.45rem}
 /* Check box and radio: square box with a drawn tick (A15), radio as a diamond */
 .check{position:relative;display:inline-flex;align-items:center;gap:.65rem;cursor:pointer;font-size:.92rem;color:var(--fg1)}
@@ -562,7 +580,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .count{display:inline-grid;place-items:center;min-width:var(--h-mark);height:var(--h-mark);padding-inline:.3rem;background:var(--primary);color:var(--on-primary);font-family:var(--font-mono);font-size:.68rem;font-weight:500;font-variant-numeric:tabular-nums}
 .count[data-kind="info"]{background:var(--info);color:var(--on-state)}.count[data-kind="error"]{background:var(--danger);color:var(--on-state)}
 .sticker{display:inline-flex;align-items:center;gap:.5rem;min-height:var(--h-xs);padding:0 .9rem 0 .6rem;background:var(--paper);color:var(--on-paper);font-family:var(--font-mono);font-size:.7rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;
-  clip-path:polygon(0 0,calc(100% - var(--cut-s)) 0,100% var(--cut-s),100% 100%,0 100%)}
+  --cut:var(--cut-s);clip-path:var(--cut-shape)}
 .sticker::before{content:"";width:7px;height:7px;background:var(--dot,var(--on-paper))}
 .led{display:inline-block;width:10px;height:10px;background:var(--c,var(--info))}
 .hud{display:flex;flex-wrap:wrap;gap:.2rem .9rem;font-family:var(--font-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--fg3)}
@@ -578,7 +596,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .pager [aria-current="page"]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 /* Menu */
 .menu{margin:0;list-style:none;background:var(--bg-panel);border-top:2px solid var(--cyan);padding:.35rem 0;min-width:15rem;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .menu :is(button,a){display:flex;width:100%;align-items:center;gap:.7rem;min-height:36px;padding-inline:.9rem;background:none;border:0;color:var(--fg1);cursor:pointer;font-size:.9rem;text-align:left;text-decoration:none}
 .menu :is(button,a):hover,.menu :is(button,a):focus-visible{outline:none;background:var(--cyan-tint);box-shadow:inset 3px 0 0 var(--cyan)}
 .menu kbd{margin-left:auto}.menu .is-danger{color:var(--danger)}
@@ -598,7 +616,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .table tbody tr[aria-selected="true"] td:first-child{box-shadow:inset 3px 0 0 var(--cyan)}
 /* Running light (A21): put <span class="runner" aria-hidden="true"></span> in a positioned surface that is working */
 .runner{position:absolute;inset:0;padding:2px;pointer-events:none;
-  background:conic-gradient(from var(--run),transparent 0 78%,var(--primary) 90%,transparent 100%);
+  --run-light:transparent 0 78%,var(--primary) 90%,transparent 100%;background:conic-gradient(from var(--run),var(--run-light));
   -webkit-mask:linear-gradient(black 0 0) content-box exclude,linear-gradient(black 0 0);mask:linear-gradient(black 0 0) content-box exclude,linear-gradient(black 0 0)}
 /* Waiting (1.47). Bar, pending light and busy region show after 150 ms, so a fast answer stays calm.
    .page-load: a bar on top while a page change loads (.is-on). .is-pending: the
@@ -630,10 +648,21 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
   .btn{transition:--c1 var(--dur) var(--ease-out),--c2 var(--dur) var(--ease-out),background-color var(--dur-fast),color var(--dur-fast),border-color var(--dur-fast),transform 60ms}
   .press .btn{transition:transform 70ms}
   .press{transition:filter 70ms}
-  .btn.is-busy{animation:k-march .7s linear infinite}
-  .banner::before,.banner::after{animation:k-march-l 1.4s linear infinite}
-  .progress-bar.is-indeterminate{animation:k-march-s .9s linear infinite}
-  .page-load.is-on{transition:opacity var(--dur-fast) .15s,visibility 0s .15s;animation:k-march-s .9s linear infinite}
+  /* Endless motion runs on the compositor (tools/check-motion.py): the stripes are a copy of the
+     host's background one period wider, shifted by transform; a moving background-position
+     repainted the element in every frame. */
+  .page-load.is-on{transition:opacity var(--dur-fast) .15s,visibility 0s .15s;overflow:hidden}
+  :is(.btn.is-busy,.progress-bar.is-indeterminate,.page-load.is-on)::before{content:"";position:absolute;inset:0 0 0 -22.63px;z-index:-1;
+    background:inherit;pointer-events:none;animation:k-march-s .9s linear infinite}
+  /* A button's stripes may be see-through: the button keeps none and the stripes no ground, so
+     neither shows twice;
+     clipped to the padding box, so they run under the border as before */
+  .btn.is-busy{background-image:none;overflow:clip}
+  .btn.is-busy::before{left:-28.28px;background-color:transparent;background-image:var(--march);animation-name:k-march;animation-duration:.7s}
+  /* The button's own shadows (the focus ring, a pressed mark) would lie under the stripes: drawn again above them */
+  .btn.is-busy::after{content:"";position:absolute;inset:0;box-shadow:inherit;pointer-events:none}
+  .banner{overflow-x:clip}
+  .banner::before,.banner::after{left:-33.94px;animation:k-march-l 1.4s linear infinite}
   [aria-busy="true"]:not(html,body,dialog,.dialog,[role="dialog"],button,.btn)>:not(.runner,.loading,.loader,.progress-bar,.btn-row,.btn-status){transition:opacity var(--dur) .15s}
   .is-pending::after{animation:k-show 0s .15s forwards,k-run 1.8s linear .15s infinite}
   /* Segment display (A10): a segment switches on like a lamp when it gets .on; --i staggers a row */
@@ -658,12 +687,19 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
   .search>:is(kbd,.engine){transition:opacity var(--dur-fast)}
   .login-code{transition:background-color var(--dur-fast)}
   .editbar.is-fixed,.editbar.is-sticky{animation:k-fade var(--dur) var(--ease-out) both}
-  .pill[data-state="analyzing"]::before,.led[data-rhythm="atem"]{animation:k-breathe 3s ease-in-out infinite}
+  .pill[data-state="analyzing"]::before,.pill[data-state="run"]::before,.led[data-rhythm="atem"]{animation:k-breathe 3s ease-in-out infinite}
   .led[data-rhythm="puls"]{animation:k-breathe 1.2s ease-in-out infinite}
   .led[data-rhythm="takt"]{animation:k-tick 1s steps(1) infinite}
   .loader i{animation:k-hop .9s ease-in-out infinite}.loader i:nth-child(2){animation-delay:.15s}.loader i:nth-child(3){animation-delay:.3s}
-  .skel i{animation:k-skel 1.6s linear infinite}
-  .runner{animation:k-run 1.8s linear infinite}
+  /* Shimmer: two periods of the gradient, shifted by transform */
+  .skel i{position:relative;overflow:hidden}
+  .skel i::after{content:"";position:absolute;top:0;bottom:0;left:-300%;width:600%;background:inherit;background-size:50% 100%;
+    animation:k-skel 1.6s linear infinite}
+  /* Running light: the conic gradient on a square over the diagonal, turned by transform. Container
+     units measure the content box; the light runs in the 2px padding around it, hence the 4px */
+  .runner{container-type:size;overflow:hidden;background:none}
+  .runner::before{content:"";position:absolute;left:50%;top:50%;width:300%;width:hypot(100cqw + 4px,100cqh + 4px);aspect-ratio:1;
+    background:conic-gradient(var(--run-light));animation:k-spin 1.8s linear infinite}
   [data-type].is-typing::after{animation:k-blink 1s steps(1) infinite}
   .fact b .odo-r{transition:transform .9s var(--ease-out)}
   .toast{animation:k-toast-in 360ms cubic-bezier(.2,.9,.25,1) both}
@@ -684,7 +720,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
   .is-editing>.feat::before{transition:background var(--dur) calc(var(--i,0) * 70ms)}
   .is-editing>.feat::after,.is-editing>[data-editable]::after,.is-editing>.tile::after{animation:k-fade var(--dur) both;animation-delay:calc(var(--i,0) * 70ms)}
   /* Kante Gold: shimmer, glide, drifting crackle */
-  :root[data-kante="gold"] :is(.progress-bar.is-indeterminate,.btn.is-busy){animation:k-sheen 2.6s linear infinite}
+  :root[data-kante="gold"] :is(.progress-bar.is-indeterminate,.btn.is-busy)::before{left:-250%;right:auto;width:500%;background-size:50% 100%;animation:k-sheen 2.6s linear infinite}
   :root[data-kante="gold"] .banner::before,:root[data-kante="gold"] .banner::after{animation:none}
   :root[data-kante="gold"] body::before{will-change:transform;animation:k-drift 160s linear infinite}
   /* Entrances */
@@ -702,16 +738,17 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
   .wall-progress>i{animation:k-wall-time var(--wall-time,20s) linear both}
 }
 @keyframes k-wall-time{from{transform:scaleX(0)}to{transform:none}}
-@keyframes k-march{to{background-position:28.28px 0}}
-@keyframes k-sheen{from{background-position:100% 0}to{background-position:-150% 0}}
+@keyframes k-march{to{transform:translateX(28.28px)}}
+@keyframes k-sheen{from{transform:translateX(-30%)}to{transform:translateX(45%)}}
 @keyframes k-drift{to{transform:translate3d(480px,480px,0)}}
-@keyframes k-march-l{to{background-position:33.94px 0}}
-@keyframes k-march-s{to{background-position:22.63px 0}}
+@keyframes k-march-l{to{transform:translateX(33.94px)}}
+@keyframes k-march-s{to{transform:translateX(22.63px)}}
 @keyframes k-breathe{50%{opacity:.3}}
 @keyframes k-tick{0%{opacity:1}12%{opacity:.25}}
 @keyframes k-hop{0%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-4px)}}
-@keyframes k-skel{from{background-position:100% 0}to{background-position:-50% 0}}
+@keyframes k-skel{from{transform:translateX(-33.333%)}to{transform:translateX(16.667%)}}
 @keyframes k-run{to{--run:360deg}}
+@keyframes k-spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(1turn)}}
 @keyframes k-show{to{opacity:1}}
 @keyframes k-blink{50%{opacity:0}}
 @keyframes k-toast-in{from{transform:translateX(110%)}}
@@ -726,7 +763,7 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 @keyframes k-fade{from{opacity:0}}
 @keyframes k-lamp{0%{opacity:0}34%{opacity:.5}67%{opacity:.2}100%{opacity:1}}
 @keyframes k-grow{from{transform:scaleX(0)}}
-@keyframes k-scan{from{clip-path:polygon(0 0,100% 0,100% 0,0 0)}to{clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}}
+@keyframes k-scan{from{clip-path:polygon(0 0,100% 0,100% 0,0 0)}to{clip-path:var(--cut-shape)}}
 @keyframes k-scanline{0%{top:0;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
 
 /* 8 · Live data: changed value, fresh data, stale data, edit mode, drag and drop (Kante 1.4).
@@ -787,7 +824,7 @@ dialog.dialog::backdrop{background:var(--scrim)}
 /* Selectable option card (radio card): aria-checked or aria-selected marks the choice */
 .option{position:relative;display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 1rem 1rem;background:var(--bg-panel);border:1px solid transparent;border-top:4px solid var(--bg2);cursor:pointer;
   background-origin:border-box;background-repeat:no-repeat;background-position:top right;background-size:var(--cut-m) var(--cut-m);color:var(--fg1);text-align:left;font:inherit;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .option:hover{background-color:var(--tint-1)}
 /* The frame is a border plus the drawn diagonal (as .btn-outline), so it follows the cut */
 .option[aria-checked="true"],.option[aria-selected="true"]{border-color:var(--cyan);background-color:var(--cyan-tint);
@@ -823,12 +860,21 @@ label.field{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;t
 .fact[data-tier="yellow"]{border-top-color:var(--yellow)}.fact[data-tier="yellow"] b{color:var(--yellow)}
 .fact[data-tier="red"]{border-top-color:var(--red)}.fact[data-tier="red"] b{color:var(--red)}
 .fact[data-tier="cyan"]{border-top-color:var(--cyan)}.fact[data-tier="cyan"] b{color:var(--cyan)}
-.fact[data-label]{--l:var(--fg3);border-top-color:var(--l)}.fact[data-label] b{color:var(--l)}
-.progress-bar>i[data-label]{--l:var(--primary);background:var(--l)}
+.fact:is([data-label],[data-revision]){--l:var(--fg3);border-top-color:var(--l)}.fact:is([data-label],[data-revision]) b{color:var(--l)}
+.progress-bar>i:is([data-label],[data-revision]){--l:var(--primary);background:var(--l)}
 :is(.fact,.progress-bar>i)[data-label="green"]{--l:var(--aqua)}:is(.fact,.progress-bar>i)[data-label="yellow"]{--l:var(--yellow)}
 :is(.fact,.progress-bar>i)[data-label="red"]{--l:var(--red)}:is(.fact,.progress-bar>i)[data-label="blue"]{--l:var(--blue)}
 :is(.fact,.progress-bar>i)[data-label="purple"]{--l:var(--purple)}
 :is(.fact,.progress-bar>i)[data-label="orange"]{--l:var(--orange)}:is(.fact,.progress-bar>i)[data-label="cyan"]{--l:var(--cyan)}
+:is(.fact,.progress-bar>i)[data-revision="white"]{--l:var(--rev-white)}
+:is(.fact,.progress-bar>i)[data-revision="blue"]{--l:var(--rev-blue)}
+:is(.fact,.progress-bar>i)[data-revision="pink"]{--l:var(--rev-pink)}
+:is(.fact,.progress-bar>i)[data-revision="yellow"]{--l:var(--rev-yellow)}
+:is(.fact,.progress-bar>i)[data-revision="green"]{--l:var(--rev-green)}
+:is(.fact,.progress-bar>i)[data-revision="goldenrod"]{--l:var(--rev-goldenrod)}
+:is(.fact,.progress-bar>i)[data-revision="buff"]{--l:var(--rev-buff)}
+:is(.fact,.progress-bar>i)[data-revision="salmon"]{--l:var(--rev-salmon)}
+:is(.fact,.progress-bar>i)[data-revision="cherry"]{--l:var(--rev-cherry)}
 /* Swatch: entity colours are squares; the ring tells where the colour comes from */
 .swatch{--c:var(--cyan);--ring:color-mix(in srgb,var(--c) 55%,var(--fg0));display:inline-block;width:18px;height:18px;background:var(--c);flex:none;box-shadow:inset 0 0 0 1px var(--bg2)}
 .swatch[data-src="own"]{outline:2px solid var(--ring);outline-offset:2px}
@@ -1044,7 +1090,7 @@ label.field{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;t
 .delta[data-good="none"]:is(.up,.dn){color:var(--fg2)}
 /* Bulk bar: appears when something is selected; cyan bar because selection is cyan */
 .bulk-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;background:var(--bg1);border-top:4px solid var(--cyan);padding:.5rem .8rem;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .bulk-bar>.n{font-family:var(--font-heading);font-weight:700;font-size:1.3rem;color:var(--fg0);font-variant-numeric:tabular-nums}
 .bulk-bar>.n small{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);font-weight:400;margin-left:.4rem}
 .bulk-bar>.grow{flex:1}
@@ -1057,7 +1103,7 @@ label.field{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;t
 :root:has([data-covers-bar]:not([hidden]):not(dialog:not([open]))) .toast-stack.toast-stack{bottom:calc(var(--toast-offset,1rem) + var(--safe-bottom))}
 /* Sheet: a panel from the bottom or the side, with an action row */
 .sheet{background:var(--bg-panel);border-top:4px solid var(--yellow);padding:1.1rem 1.3rem 1.3rem;display:flex;flex-direction:column;gap:.8rem;
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .sheet>h3{font-family:var(--font-heading);font-weight:700;font-size:var(--title-m);text-transform:uppercase;letter-spacing:var(--title-track);color:var(--fg0);line-height:1.05}
 .sheet>.actions{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:flex-end}
 .sheet.is-side{position:fixed;top:0;right:0;bottom:0;width:min(26rem,100%);z-index:30;overflow-y:auto;clip-path:none;border-top-width:0;border-left:4px solid var(--yellow)}
@@ -1090,7 +1136,7 @@ label.field{font-family:var(--font-mono);font-size:.68rem;letter-spacing:.14em;t
 .day-allday>span{--c:var(--cyan);display:block;padding:.2rem .6rem;background:var(--bg-hard);border-bottom:4px solid var(--c);color:var(--fg2);font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* Status light of a service */
 .status{--k:var(--aqua);background:var(--bg-panel);border-top:4px solid var(--k);padding:.7rem .9rem .8rem;display:flex;flex-direction:column;gap:.3rem;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .status[data-state="warn"]{--k:var(--warn)}.status[data-state="bad"]{--k:var(--danger)}.status[data-state="off"]{--k:var(--bg2)}
 .status>.name{font-family:var(--font-heading);font-weight:700;font-size:var(--title-s);letter-spacing:var(--title-track);text-transform:uppercase;color:var(--fg0)}
 .status>.row{display:flex;align-items:center;gap:.5rem;font-family:var(--font-mono);font-size:.68rem;color:var(--fg2)}
@@ -1122,14 +1168,14 @@ a.status[aria-current]:not([aria-current="false"]):focus-visible{box-shadow:inse
 .clock .pin{fill:var(--yellow)}
 /* Command palette: a query line with a block cursor, a result list with kbd hints */
 .palette{background:var(--bg-panel);border-top:4px solid var(--yellow);display:flex;flex-direction:column;
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .palette>.q{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;border-bottom:1px solid var(--bg1);font-family:var(--font-mono);font-size:.82rem;color:var(--fg0)}
 .palette>.r{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem .9rem;font-size:.88rem;color:var(--fg1);cursor:pointer}
 .palette>.r[aria-selected="true"]{background:var(--cyan-tint);box-shadow:inset 3px 0 0 var(--cyan)}
 /* Link tile: icon, name, state, hints */
 /* One surface with .launch (section 11): a.link-tile is the short form, .launch the full one */
 :is(a.link-tile,.launch){background:var(--bg-panel);border-top:4px solid var(--c,var(--bg2));color:var(--fg1);text-decoration:none;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 :is(a.link-tile,.launch):hover{background-color:color-mix(in srgb,var(--fg1) 8%,var(--bg-panel));color:var(--fg1);text-decoration:none}
 :is(a.link-tile,.launch):focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--focus)}
 a.link-tile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.2rem .8rem;align-items:center;padding:.8rem 1rem}
@@ -1268,7 +1314,7 @@ button.list-row{width:100%;border:0;border-bottom:1px solid var(--bg1);backgroun
 .detail-tabs{margin:.8rem 1.5rem 0}
 /* Map frame around a Leaflet (or similar) map: cut corner, dark tiles, square pins, yellow route */
 .map-frame{position:relative;border:1px solid var(--bg2);background:var(--bg-hard);
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .map-frame .leaflet-tile-pane{filter:grayscale(1) invert(1) brightness(.6) contrast(.9) sepia(.25)}
 .map-pin{display:block;width:14px;height:14px;background:var(--map-marker);border:2px solid var(--bg-void)}
 .map-frame{--route:var(--map-route)}
@@ -1344,13 +1390,13 @@ button.list-row{width:100%;border:0;border-bottom:1px solid var(--bg1);backgroun
 :is(.tier-card,.hint-card,.timeline>li)[data-tier="blue"],:is(.tier-card,.hint-card,.timeline>li)[data-tier="cyan"]{--tier:var(--info)}
 /* Tier card: a card with a tier bar and no click behaviour (a status, not a link) */
 .tier-card{display:flex;flex-direction:column;gap:.3rem;padding:.8rem 1rem .9rem;background:var(--bg-panel);border-top:4px solid var(--tier);color:var(--fg2);font-size:.88rem;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .tier-card>h3,.tier-card>b{font-family:var(--font-heading);font-weight:700;font-size:var(--title-s);letter-spacing:var(--title-track);text-transform:uppercase;color:var(--fg0)}
 .tier-card>small{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.08em;color:var(--fg3)}
 /* Hint card: tier as icon shape + text + colour (never colour alone), source, expandable "why", actions.
    Icon: red = triangle, yellow = diamond, blue = square, green = check */
 .hint-card{display:flex;flex-direction:column;gap:.35rem;padding:.6rem .8rem .7rem;background:var(--bg-panel);border-top:4px solid var(--tier);
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .hint-card>header{display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-family:var(--font-mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg3)}
 .hint-card .tier{display:inline-flex;align-items:center;gap:.4rem;color:var(--tier)}
 .hint-card .tier::before{content:"";width:10px;height:10px;background:currentColor}
@@ -1380,7 +1426,7 @@ a.hint-card>.title:hover,.hint-card>a.title:hover{color:var(--link)}
 
 /* Edit bar: the edit mode of a page (save, discard, history). Cyan, because editing is selection; .is-sticky sticks to the top, .is-fixed to the bottom edge */
 .editbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;background:var(--bg1);border-top:4px solid var(--cyan);padding:.5rem .8rem;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 /* Popovers hanging below the bar need the clip off: the cut corner is given up */
 .editbar.has-menu{clip-path:none}
 .editbar>.mode{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--font-heading);font-weight:700;font-size:var(--title-s);letter-spacing:var(--title-track);text-transform:uppercase;color:var(--fg0)}
@@ -1404,7 +1450,7 @@ a.hint-card>.title:hover,.hint-card>a.title:hover{color:var(--link)}
 /* Login: card on a centred page; setup and second factor use the same card. .login-code is one input drawn as six digit boxes */
 .login-wrap{min-height:var(--login-min-h,100vh);display:grid;place-items:center;padding:2rem var(--gutter)}
 .login{width:100%;max-width:24rem;display:flex;flex-direction:column;gap:1rem;padding:1.6rem 1.6rem 1.4rem;background:var(--bg-panel);border-top:4px solid var(--yellow);
-  clip-path:polygon(0 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% 100%,0 100%)}
+  clip-path:var(--cut-shape)}
 .login.is-wide{max-width:30rem}
 .login>.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--font-heading);font-weight:700;font-size:1.1rem;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
 .login>.brand>:is(img,svg){width:30px;height:30px}
@@ -1818,7 +1864,7 @@ details.help.is-right>.help-text{left:auto;right:-.5rem}
    (.board-name, .board-meta, .board-foot); .board-add is the dashed "new board" card ── */
 .board-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(18rem,100%),1fr));gap:1rem}
 .board-card{position:relative;display:flex;flex-direction:column;background:var(--bg-panel);border:1px solid var(--bg1);border-top:4px solid var(--bg2);
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+  --cut:var(--cut-m);clip-path:var(--cut-shape)}
 .board-card:hover,.board-card:focus-within{border-top-color:var(--hl)}
 /* An open menu leaves the card: drop the cut while it is open */
 .board-card:has(details[open]){clip-path:none;z-index:2}
@@ -1903,8 +1949,8 @@ details.help.is-right>.help-text{left:auto;right:-.5rem}
   background-position:top left}
 /* Busy: a slow shimmer instead of marching hazard stripes */
 :root[data-kante="gold"] .progress-bar.is-indeterminate{background:linear-gradient(90deg,var(--bg-hard) 0 30%,var(--yellow) 50%,var(--bg-hard) 70%) 0 0/250% 100%}
-:root[data-kante="gold"] .btn.is-busy{background-image:linear-gradient(90deg,var(--primary) 0 30%,var(--yellow-hi) 50%,var(--primary) 70%);background-size:250% 100%}
-:root[data-kante="gold"] :is(.btn-outline,.btn-ghost,.btn-data).is-busy{background-image:linear-gradient(90deg,transparent 0 30%,var(--tint-2) 50%,transparent 70%);background-size:250% 100%;background-position:0 0}
+:root[data-kante="gold"] .btn.is-busy{--march:linear-gradient(90deg,var(--primary) 0 30%,var(--yellow-hi) 50%,var(--primary) 70%);background-size:250% 100%}
+:root[data-kante="gold"] :is(.btn-outline,.btn-ghost,.btn-data).is-busy{--march:linear-gradient(90deg,transparent 0 30%,var(--tint-2) 50%,transparent 70%);background-size:250% 100%;background-position:0 0}
 :root[data-kante="gold"] .banner::before,:root[data-kante="gold"] .banner::after{height:var(--bar);background:var(--accent)}
 /* Crackle ground: Kintsugi's breaks in gold, very quiet, behind the whole page */
 :root[data-kante="gold"] body::before{content:"";position:fixed;top:-50%;left:-50%;width:200%;height:200%;z-index:-1;pointer-events:none;contain:strict;
@@ -1994,7 +2040,7 @@ details.help.is-right>.help-text{left:auto;right:-.5rem}
   .table.cards-sm,.table.cards-sm>:is(tbody,tfoot){display:block}
   .table.cards-sm>thead,.table.cards-sm tr:has(>th){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .table.cards-sm tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.25rem .8rem;margin-bottom:.5rem;padding:.65rem .8rem .7rem;background:var(--bg-panel);border:1px solid var(--bg1);
-    clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,0 100%)}
+    --cut:var(--cut-m);clip-path:var(--cut-shape)}
   .table.cards-sm td{display:block;grid-column:1/-1;padding:0;border:0;text-align:start;overflow-wrap:anywhere}
   .table.cards-sm td:empty{display:none}
   .table.cards-sm td[data-label]{position:relative;padding-left:min(42%,9rem);min-height:1.2rem}
@@ -2126,7 +2172,7 @@ details.help.is-right>.help-text{left:auto;right:-.5rem}
 .talk{position:relative;display:inline-flex;align-items:center;gap:.8rem;min-width:15rem;height:var(--h-l);padding:0 1.2rem;
   background:var(--bg1);border:0;color:var(--fg0);font-family:var(--font-heading);font-weight:700;font-size:var(--title-s);
   letter-spacing:var(--title-track);text-transform:uppercase;text-align:left;cursor:pointer;
-  clip-path:polygon(0 0,calc(100% - var(--cut-m)) 0,100% var(--cut-m),100% 100%,var(--cut-m) 100%,0 calc(100% - var(--cut-m)))}
+  --cut:var(--cut-m);clip-path:var(--cut-shape-2)}
 .talk:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
 .talk small{display:block;font-family:var(--font-mono);font-weight:400;font-size:.6rem;letter-spacing:.12em;opacity:.8}
 .talk .talk-mark{width:14px;height:14px;flex:none;background:var(--fg3)}
@@ -2158,7 +2204,7 @@ details.help.is-right>.help-text{left:auto;right:-.5rem}
    a locked node says so in its small line. */
 .path{display:flex;flex-direction:column;gap:.5rem;max-width:22rem}
 .path .node{display:flex;align-items:center;gap:.8rem;padding:.55rem .8rem;background:var(--bg1);box-shadow:inset 4px 0 0 var(--bg2);color:inherit;text-decoration:none;
-  clip-path:polygon(0 0,calc(100% - var(--cut-s)) 0,100% var(--cut-s),100% 100%,0 100%)}
+  --cut:var(--cut-s);clip-path:var(--cut-shape)}
 .path .node:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .path .node b{display:block;font-family:var(--font-heading);font-weight:700;font-size:var(--title-s);letter-spacing:var(--title-track);text-transform:uppercase;color:var(--fg0)}
 .path .node small{display:block;font-family:var(--font-mono);font-size:.62rem;letter-spacing:.08em;color:var(--fg3)}
@@ -2176,3 +2222,62 @@ details.help.is-right>.help-text{left:auto;right:-.5rem}
 .goalbar{display:inline-flex;flex-direction:column-reverse;gap:2px;width:22px;vertical-align:middle}
 .goalbar>i{height:4px;background:var(--bg2)}
 .goalbar>i.on{background:var(--primary)}
+
+/* Kante 1.80: states of runs and the marks that show them. Colour, a sign and a word always go together.
+   Not by colour alone. Strip: ok a short column (lower 55 %), bad a full column, warn hollow, run hollow dashed,
+   miss hollow dotted. Marks and bars (.ev), plain fills; bars (rect.ev.is-bar) tell ok and bad by width at any height:
+   ok a narrow column (half the width), bad the full width; lane marks by shape: circle, square; warn hollow, run hollow dashed.
+   Legend: .legend.is-ticks shortens the ok mark, .legend.is-bars narrows the ok mark.
+   Pill by the words of .status: <span class="pill" data-state="ok|warn|bad|run|off">ok</span>
+   (✓ ok, ! warn, ✕ bad, ▶ run, – off; run breathes). */
+.pill[data-state="ok"]{--c:var(--aqua);--sign:"✓"}
+.pill[data-state="warn"]{--c:var(--warn);--sign:"!"}
+.pill[data-state="bad"]{--c:var(--danger-text);--sign:"✕"}
+.pill[data-state="run"]{--c:var(--info);--sign:"\25B6\FE0E"}
+.pill[data-state="off"]{--c:var(--fg3);--sign:"–"}
+.pill:is([data-state="ok"],[data-state="warn"],[data-state="bad"],[data-state="run"],[data-state="off"])::before{content:var(--sign);width:auto;height:auto;background:none;font-size:.75rem;line-height:1}
+.status[data-state="run"]{--k:var(--info)}
+/* Result strip: the last runs as columns, oldest left, one rect per run so each can carry a read-out
+   (data-tip="#12 · 14:20 · ok · 3 s", in a .chart-wrap[data-readout] with a .readout). ok is a short
+   column (CSS y and height), bad a full one; a miss is a hollow dotted column for a run that did not come:
+   <svg class="ticks" viewBox="0 0 16 1" preserveAspectRatio="none" role="img" aria-label="…">
+   <rect data-state="ok|warn|bad|run|off|miss" x="0" width=".8" y="0" height="1" data-tip="…"/>…</svg> */
+.ticks{display:block;width:100%;height:1.1rem}
+.ticks rect{fill:var(--aqua)}
+.ticks rect[data-state="ok"]{y:.45px;height:.55px}
+.ticks rect[data-state="bad"]{fill:var(--danger)}
+.ticks rect[data-state="warn"]{fill:none;stroke:var(--warn);stroke-width:2}
+.ticks rect[data-state="run"]{fill:none;stroke:var(--info);stroke-width:2;stroke-dasharray:3 2}
+.ticks rect[data-state="off"]{fill:var(--bg2)}
+.ticks rect[data-state="miss"]{fill:none;stroke:var(--warn);stroke-width:1;stroke-dasharray:1 2}
+.ticks rect:not([data-state="ok"],[data-state="bad"],[data-state="off"]){vector-effect:non-scaling-stroke}
+.legend i[data-state="ok"]{--c:var(--aqua)}.legend i[data-state="warn"]{--c:var(--warn)}.legend i[data-state="bad"]{--c:var(--danger)}
+.legend i[data-state="run"]{--c:var(--info)}.legend i[data-state="off"]{--c:var(--bg2)}
+.legend.is-ticks i[data-state="ok"]{height:5px;vertical-align:-1px}
+.legend.is-bars i[data-state="ok"]{width:5px;margin-left:2.5px;margin-right:calc(.4rem + 2.5px)}
+.legend i[data-state="warn"]{background:none;border:2px solid var(--warn)}
+.legend i[data-state="run"]{background:none;border:2px dashed var(--info)}
+.legend i[data-state="miss"]{background:none;border:1px dotted var(--warn)}
+.legend i.is-late{background:none;border:1px dashed var(--warn)}
+.legend i.is-round{border-radius:50%}
+.legend i.is-plan{background:none;border:2px solid var(--fg3);border-radius:50%}
+/* Lane chart: one row per item over a time axis, results as marks. In an svg.chart: <circle|rect class="ev"
+   data-state="ok|warn|bad|run"> a run, class="ev is-plan" a planned slot (hollow), class="ev is-late" a window
+   that passed without a run (dashed), <a href data-tip="…"> around a mark makes it a link with a read-out,
+   <text class="lane-name"> the row's name (also inside an <a>), <text class="is-late"> a word in the warning colour, .grid the hours, .now the present.
+   The same .ev colours the bars of a chart of single runs. */
+.chart .ev{fill:var(--aqua);stroke:none}
+.chart .ev[data-state="bad"]{fill:var(--danger)}
+.chart rect.ev.is-bar[data-state="ok"]{transform-box:fill-box;transform-origin:center;transform:scaleX(.5)}
+.chart .ev[data-state="warn"]{fill:none;stroke:var(--warn);stroke-width:2;vector-effect:non-scaling-stroke}
+.chart .ev[data-state="run"]{fill:none;stroke:var(--info);stroke-width:2;stroke-dasharray:4 2;vector-effect:non-scaling-stroke}
+.chart .ev.is-plan{fill:none;stroke:var(--fg3);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.chart .ev.is-late{fill:none;stroke:var(--warn);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.chart a:hover .ev{opacity:.75}
+.chart .lane-name{fill:var(--fg0);font-weight:700;letter-spacing:.02em}
+.chart a:hover .lane-name,.chart a:focus-visible .lane-name{text-decoration:underline}
+.chart a:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* A mark carries its own focus ring: an outline on <a> scales with a stretched viewBox (preserveAspectRatio="none"). */
+.chart a:focus-visible:has(.ev){outline:none}
+.chart a:focus-visible .ev{stroke:var(--focus);stroke-width:4;stroke-dasharray:none;vector-effect:non-scaling-stroke}
+.chart text.is-late{fill:var(--warn)}
