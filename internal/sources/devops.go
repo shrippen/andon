@@ -361,16 +361,24 @@ func loadGitea(ctx context.Context, api services.GiteaApi, base string, now time
 
 // giteaForeign lists open PRs in the user's own repos that someone
 // else opened: nobody asks the user to review them, so they go unseen.
+// It reads every page: bot PRs come by the dozen and would push an
+// older human one off the first.
 func giteaForeign(ctx context.Context, api services.GiteaApi, user, limit string) []Issue {
-	raw, err := api.Get(ctx, "repos/issues/search", url.Values{"owner": {user}, "type": {"pulls"}, "state": {"open"}, "limit": {limit}})
-	if err != nil {
-		return nil
-	}
-
 	var out []Issue
-	for _, pr := range giteaIssues(raw) {
-		if !strings.EqualFold(pr.Author, user) {
-			out = append(out, pr)
+	for page := 1; page <= giteaMaxPages; page++ {
+		raw, err := api.Get(ctx, "repos/issues/search", url.Values{"owner": {user}, "type": {"pulls"}, "state": {"open"}, "limit": {limit}, "page": {strconv.Itoa(page)}})
+		if err != nil {
+			return out
+		}
+
+		list := giteaIssues(raw)
+		for _, pr := range list {
+			if !strings.EqualFold(pr.Author, user) {
+				out = append(out, pr)
+			}
+		}
+		if len(list) < giteaPage {
+			return out
 		}
 	}
 	return out

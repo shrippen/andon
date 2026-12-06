@@ -1073,3 +1073,35 @@ func TestGitHubForeignPRs(t *testing.T) {
 		t.Fatalf("without owner: %+v", d.Foreign)
 	}
 }
+
+// TestGitHubForeignPRsPage: a PR behind a full search page is still read.
+func TestGitHubForeignPRsPage(t *testing.T) {
+	item := func(n int, author string) string {
+		return `{"number":` + strconv.Itoa(n) + `,"pull_request":{},"user":{"login":"` + author + `"},"repository_url":"https://api.github.com/repos/alex/b"}`
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/search/issues" || !strings.Contains(r.URL.Query().Get("q"), "user:alex") {
+			w.Write([]byte(`[]`))
+			return
+		}
+		if r.URL.Query().Get("page") == "2" {
+			w.Write([]byte(`{"items":[` + item(1, "bob") + `]}`))
+			return
+		}
+		var list []string
+		for n := range 100 {
+			list = append(list, item(100+n, "dependabot[bot]"))
+		}
+		w.Write([]byte(`{"items":[` + strings.Join(list, ",") + `]}`))
+	}))
+	defer srv.Close()
+
+	raw, err := sources.GitHubData.Fetch(context.Background(), sources.Ctx{URL: srv.URL, Secret: "t", Options: map[string]any{"owner": "alex"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign := raw.(*sources.GitHubDataset).Foreign
+	if len(foreign) != 101 || foreign[100].Author != "bob" {
+		t.Fatalf("foreign: %d", len(foreign))
+	}
+}
