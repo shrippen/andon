@@ -463,7 +463,18 @@ const apiPathsShown = 40
 // issueMarks are the rule limits an issue table marks: waiting this many
 // days (warn), and due within dueWarn days (warn) or past (bad). A table
 // with dueWarn 0 has no due column.
-type issueMarks struct{ wait, dueWarn float64 }
+type issueMarks struct {
+	wait, dueWarn float64
+	who           issueWho
+}
+
+// issueWho says whether an issue table names who opened each entry.
+type issueWho int
+
+const (
+	whoHidden issueWho = iota
+	whoShown
+)
 
 // issueRows lists issues or pull requests.
 func issueRows(list []sources.Issue, marks issueMarks, today time.Time) [][]Cell {
@@ -474,6 +485,9 @@ func issueRows(list []sources.Issue, marks issueMarks, today time.Time) [][]Cell
 			{Value: agoOf(it.Updated), State: stateIf(marks.wait > 0 && waited >= marks.wait, "warn")}}
 		if marks.dueWarn > 0 {
 			row = append(row, Cell{Value: dayOf(it.Due), State: dueState(it.Due, today, marks.dueWarn)})
+		}
+		if marks.who == whoShown {
+			row = append(row, Cell{Value: it.Author})
 		}
 		rows = append(rows, row)
 	}
@@ -499,7 +513,17 @@ func issueHead(marks issueMarks) []Text {
 	if marks.dueWarn > 0 {
 		head = append(head, T("detail.git.due"))
 	}
+	if marks.who == whoShown {
+		head = append(head, T("detail.git.author"))
+	}
 	return head
+}
+
+// foreignBlock lists open PRs by others in the user's repos, with who
+// opened them.
+func foreignBlock(list []sources.Issue, today time.Time) Block {
+	marks := issueMarks{who: whoShown}
+	return Block{Kind: BlockTable, Label: T("detail.git.foreign"), Data: Table{Head: issueHead(marks), Rows: issueRows(list, marks, today)}}
 }
 
 // giteaDetail (record): reviews waiting, assigned issues, failed runs.
@@ -521,6 +545,9 @@ func giteaDetail(cfg PickConfig, data *sources.GiteaDataset, ctx ViewCtx, result
 	}
 	if cfg.Only != "issues" && len(data.Reviews) > 0 {
 		body.Blocks = append(body.Blocks, Block{Kind: BlockTable, Label: T("gitea.reviews"), Data: Table{Head: issueHead(reviews), Rows: issueRows(data.Reviews, reviews, today)}})
+	}
+	if foreign := rules.HumanPRs(ctx.Settings, "gitea.foreign_pr", data.Foreign); cfg.Only != "issues" && len(foreign) > 0 {
+		body.Blocks = append(body.Blocks, foreignBlock(foreign, today))
 	}
 	if cfg.Only != "reviews" && len(data.Assigned) > 0 {
 		body.Blocks = append(body.Blocks, Block{Kind: BlockTable, Label: T("gitea.assigned"), Data: Table{Head: issueHead(assigned), Rows: issueRows(data.Assigned, assigned, today)}})
@@ -614,6 +641,9 @@ func githubDetail(cfg GitHubConfig, data *sources.GitHubDataset, ctx ViewCtx, re
 	}
 	if len(shown.Reviews) > 0 {
 		body.Blocks = append(body.Blocks, Block{Kind: BlockTable, Label: T("detail.git.reviews"), Data: Table{Head: issueHead(reviews), Rows: issueRows(shown.Reviews, reviews, today)}})
+	}
+	if foreign := rules.HumanPRs(ctx.Settings, "github.foreign_pr", shown.Foreign); len(foreign) > 0 {
+		body.Blocks = append(body.Blocks, foreignBlock(foreign, today))
 	}
 	if len(shown.MyPRs) > 0 {
 		body.Blocks = append(body.Blocks, Block{Kind: BlockTable, Label: T("detail.git.mine"), Data: Table{Head: issueHead(mine), Rows: issueRows(shown.MyPRs, mine, today)}})
