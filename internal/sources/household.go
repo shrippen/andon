@@ -549,10 +549,9 @@ func ownerRepos(ctx context.Context, api services.KeyedApi, owner string, token 
 	return out, nil
 }
 
-// githubSearch lists open issues or PRs for a search query; best effort,
-// a failed search leaves the list empty.
-// githubSearch reads every page of a search (at most githubPages), so
-// many bot PRs do not push others off the first.
+// githubSearch lists open issues or PRs for a search query, page by
+// page (at most githubPages), so many bot PRs do not push others off
+// the first; best effort, a failed page ends the list there.
 func githubSearch(ctx context.Context, api services.KeyedApi, query string) []Issue {
 	var out []Issue
 	for page := 1; page <= githubPages; page++ {
