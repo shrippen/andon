@@ -2535,6 +2535,9 @@ hint:
     stale_pr:
       title: 'PR {repo}#{number} ruht seit {days} Tagen'
       why: '„{title}“: abschließen oder schließen.'
+    foreign_pr:
+      title: 'Neuer PR von {author}: {repo}#{number}'
+      why: '„{title}“ wartet in deinem Repo.'
   kdestore:
     behind_github:
       title: '{item}: KDE Store noch auf {store}'
@@ -2905,6 +2908,9 @@ hint:
     stale_pr:
       title: 'PR {repo}#{number} ruht seit {days} Tagen'
       why: '„{title}“: abschließen oder schließen.'
+    foreign_pr:
+      title: 'Neuer PR von {author}: {repo}#{number}'
+      why: '„{title}“ wartet in deinem Repo.'
     actions:
       title: 'Build in {repo} fehlgeschlagen'
       why: 'Letzter Lauf: {run}.'
@@ -3793,6 +3799,7 @@ rule_name:
   gitea.due: Fällige Issues
   gitea.stale_pr: Ruhende PRs
   gitea.actions_failed: Fehlgeschlagene Builds
+  gitea.foreign_pr: Fremde PRs
   gitea.mirror_stale: Veraltete Spiegel
   docs.missing: Stacks ohne Doku
   docs.orphan: Doku ohne Stack
@@ -3870,6 +3877,7 @@ rule_name:
   wallos.renewal_soon: 'Abo verlängert sich bald'
   github.review_waiting: 'Review wartet (GitHub)'
   github.stale_pr: 'Eigener PR ruht (GitHub)'
+  github.foreign_pr: 'Fremder PR (GitHub)'
   snipe.checkin_overdue: 'Rückgabe überfällig'
   domains.mail_auth: 'Mail-Absender nicht abgesichert'
   backups.restore_failed: 'Wiederherstellung fehlgeschlagen'
@@ -3945,6 +3953,7 @@ param:
   notice_days: Vorlauf (Tage)
   max_monthly: Höchstens je Monat (€)
   ignore_names: Ausnehmen (Namensteile)
+  ignore_authors: Ausnehmen (Autoren, z. B. Bots)
   per_core: 'Last je Kern'
   percent: 'Prozent'
   gap: 'Abstand (Prozentpunkte)'
@@ -4370,6 +4379,8 @@ detail:
     issues: 'Issues'
     latest: 'Letztes Release'
     mine: 'Eigene PRs'
+    foreign: 'Fremde PRs'
+    author: 'Von'
     notifications: 'Benachrichtigungen'
     number: 'Nr.'
     prs: 'PRs'

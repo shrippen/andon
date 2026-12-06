@@ -441,6 +441,7 @@ type GitHubDataset struct {
 	Notifications int
 	Reviews       []Issue // open PRs waiting for my review (token only)
 	MyPRs         []Issue // my own open PRs (token only)
+	Foreign       []Issue // open PRs by others in the owner's repos (token and owner only)
 	// DownloadsEvery is how often the downloads are read; DownloadsAuto
 	// whether that interval was picked by repo count (see downloadsEvery).
 	DownloadsEvery time.Duration
@@ -473,6 +474,9 @@ func fetchGitHub(ctx context.Context, sctx Ctx) (any, error) {
 		}
 		data.Reviews = githubSearch(ctx, api, "is:open is:pr review-requested:@me")
 		data.MyPRs = githubSearch(ctx, api, "is:open is:pr author:@me")
+		if data.Owner != "" {
+			data.Foreign = githubSearch(ctx, api, "is:open is:pr -author:@me user:"+data.Owner)
+		}
 	}
 	return data, nil
 }
@@ -545,21 +549,29 @@ func ownerRepos(ctx context.Context, api services.KeyedApi, owner string, token 
 	return out, nil
 }
 
-// githubSearch lists open issues or PRs for a search query; best effort,
-// a failed search leaves the list empty.
+// githubSearch lists open issues or PRs for a search query, page by
+// page (at most githubPages), so many bot PRs do not push others off
+// the first; best effort, a failed page ends the list there.
 func githubSearch(ctx context.Context, api services.KeyedApi, query string) []Issue {
-	raw, err := api.Get(ctx, "search/issues", url.Values{"q": {query}, "per_page": {githubPerPage}})
-	if err != nil {
-		return nil
-	}
 	var out []Issue
-	for _, item := range asList(asMap(raw)["items"]) {
-		m := asMap(item)
-		out = append(out, Issue{
-			Repo:  strings.TrimPrefix(asStr(m["repository_url"]), githubRepoPrefix),
-			Title: asStr(m["title"]), URL: asStr(m["html_url"]), Number: asInt64(m["number"]),
-			Pull: m["pull_request"] != nil, Updated: parseTime(m["updated_at"]),
-		})
+	for page := 1; page <= githubPages; page++ {
+		raw, err := api.Get(ctx, "search/issues", url.Values{"q": {query}, "per_page": {githubPerPage}, "page": {strconv.Itoa(page)}})
+		if err != nil {
+			return out
+		}
+
+		items := asList(asMap(raw)["items"])
+		for _, item := range items {
+			m := asMap(item)
+			out = append(out, Issue{
+				Repo:  strings.TrimPrefix(asStr(m["repository_url"]), githubRepoPrefix),
+				Title: asStr(m["title"]), URL: asStr(m["html_url"]), Number: asInt64(m["number"]),
+				Pull: m["pull_request"] != nil, Updated: parseTime(m["updated_at"]), Author: asStr(asMap(m["user"])["login"]),
+			})
+		}
+		if len(items) < githubPageSize {
+			return out
+		}
 	}
 	return out
 }

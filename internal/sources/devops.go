@@ -244,6 +244,7 @@ func parseFreshRSS(base string, subs, counts any) *FreshRSSDataset {
 // Issue is an open issue or pull request that concerns the user.
 type Issue struct {
 	Repo, Title, URL string
+	Author           string // login of who opened it
 	Number           int64
 	Pull             bool
 	Due, Updated     time.Time // Due zero if none
@@ -263,6 +264,7 @@ type GiteaDataset struct {
 	Notifications int
 	Assigned      []Issue
 	Reviews       []Issue // PRs waiting for the user's review
+	Foreign       []Issue // open PRs by others in the user's repos
 	Repos         []Repo
 	Stacks        []Stack   // compose stacks, by host and name
 	StacksRead    bool      // false: a compose repo could not be read
@@ -300,6 +302,7 @@ func giteaIssues(raw any) []Issue {
 		m := asMap(item)
 		out = append(out, Issue{
 			Repo: asStr(asMap(m["repository"])["full_name"]), Title: asStr(m["title"]), URL: asStr(m["html_url"]),
+			Author: asStr(asMap(m["user"])["login"]),
 			Number: asInt64(m["number"]), Pull: m["pull_request"] != nil,
 			Due: parseTime(m["due_date"]), Updated: parseTime(m["updated_at"]),
 		})
@@ -327,6 +330,7 @@ func loadGitea(ctx context.Context, api services.GiteaApi, base string, now time
 	if reviews, err := api.Get(ctx, "repos/issues/search", url.Values{"review_requested": {"true"}, "type": {"pulls"}, "state": {"open"}, "limit": {limit}}); err == nil {
 		data.Reviews = giteaIssues(reviews)
 	}
+	data.Foreign = giteaForeign(ctx, api, data.User, limit)
 
 	for page := 1; page <= giteaMaxPages; page++ {
 		repos, err := api.Get(ctx, "user/repos", url.Values{"limit": {limit}, "page": {strconv.Itoa(page)}})
@@ -353,6 +357,31 @@ func loadGitea(ctx context.Context, api services.GiteaApi, base string, now time
 
 	data.Stacks, data.StacksRead = loadStacks(ctx, api)
 	return data, nil
+}
+
+// giteaForeign lists open PRs in the user's own repos that someone
+// else opened: nobody asks the user to review them, so they go unseen.
+// It reads every page: bot PRs come by the dozen and would push an
+// older human one off the first.
+func giteaForeign(ctx context.Context, api services.GiteaApi, user, limit string) []Issue {
+	var out []Issue
+	for page := 1; page <= giteaMaxPages; page++ {
+		raw, err := api.Get(ctx, "repos/issues/search", url.Values{"owner": {user}, "type": {"pulls"}, "state": {"open"}, "limit": {limit}, "page": {strconv.Itoa(page)}})
+		if err != nil {
+			return out
+		}
+
+		list := giteaIssues(raw)
+		for _, pr := range list {
+			if !strings.EqualFold(pr.Author, user) {
+				out = append(out, pr)
+			}
+		}
+		if len(list) < giteaPage {
+			return out
+		}
+	}
+	return out
 }
 
 // activityWeeks and activityRepos bound the dialog's commit columns.

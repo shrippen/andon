@@ -69,6 +69,50 @@ func registerGitea() {
 	Register("gitea.actions_failed", giteaSvc, nil, on(actionsFailed))
 
 	Register("gitea.mirror_stale", giteaSvc, map[string]any{"days": 7.0}, on(mirrorStale))
+
+	// Someone else's PR in my repo asks nobody: say so at once.
+	Register("gitea.foreign_pr", giteaSvc, map[string]any{"ignore_authors": botAuthors()}, on(giteaForeignPr))
+}
+
+func giteaForeignPr(data *sources.GiteaDataset, cfg map[string]any, _ Env) []Finding {
+	var found []Finding
+	for _, pr := range humanPRs(data.Foreign, cfg) {
+		found = append(found, giteaFinding("gitea.foreign_pr", "gitea.foreign_pr", enums.SeverityWarn, pr, map[string]any{"author": pr.Author}))
+	}
+	return found
+}
+
+// botAuthors are update bots: their PRs come by the dozen and need no
+// hint each (Renovate opened 35 at once on a real Gitea).
+func botAuthors() []any {
+	return []any{"renovate-bot", "renovate[bot]", "dependabot[bot]"}
+}
+
+// humanPRs drops the PRs whose author the rule's ignore_authors names
+// (any case).
+func humanPRs(list []sources.Issue, cfg map[string]any) []sources.Issue {
+	skip := map[string]bool{}
+	for name := range idSet(cfg["ignore_authors"]) {
+		skip[strings.ToLower(name)] = true
+	}
+
+	var out []sources.Issue
+	for _, pr := range list {
+		if !skip[strings.ToLower(pr.Author)] {
+			out = append(out, pr)
+		}
+	}
+	return out
+}
+
+// HumanPRs are the PRs a foreign_pr rule names: without the authors
+// its ignore_authors setting skips, so tiles list what the hints say.
+func HumanPRs(settings map[string]any, rule string, list []sources.Issue) []sources.Issue {
+	spec, ok := registry[rule]
+	if !ok {
+		return list
+	}
+	return humanPRs(list, Config(spec, settings))
 }
 
 // giteaFinding is a finding about one issue or pull request.
