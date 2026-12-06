@@ -2535,6 +2535,9 @@ hint:
     stale_pr:
       title: 'PR {repo}#{number} idle for {days} days'
       why: '“{title}”: finish or close it.'
+    foreign_pr:
+      title: 'New PR by {author}: {repo}#{number}'
+      why: '“{title}” waits in your repo.'
   kdestore:
     behind_github:
       title: '{item}: KDE Store still at {store}'
@@ -2905,6 +2908,9 @@ hint:
     stale_pr:
       title: 'PR {repo}#{number} idle for {days} days'
       why: '“{title}”: finish or close it.'
+    foreign_pr:
+      title: 'New PR by {author}: {repo}#{number}'
+      why: '“{title}” waits in your repo.'
     actions:
       title: 'Build failed in {repo}'
       why: 'Latest run: {run}.'
@@ -3792,6 +3798,7 @@ rule_name:
   gitea.due: Due issues
   gitea.stale_pr: Idle PRs
   gitea.actions_failed: Failed builds
+  gitea.foreign_pr: PRs by others
   gitea.mirror_stale: Stale mirrors
   docs.missing: Stacks without docs
   docs.orphan: Docs without stack
@@ -3869,6 +3876,7 @@ rule_name:
   wallos.renewal_soon: 'Subscription renews soon'
   github.review_waiting: 'Review waiting (GitHub)'
   github.stale_pr: 'Own PR idle (GitHub)'
+  github.foreign_pr: 'PR by others (GitHub)'
   snipe.checkin_overdue: 'Return overdue'
   domains.mail_auth: 'Mail sender not protected'
   backups.restore_failed: 'Restore failed'
@@ -3944,6 +3952,7 @@ param:
   notice_days: Notice (days)
   max_monthly: At most per month (€)
   ignore_names: Exclude (name parts)
+  ignore_authors: Skip (authors, e.g. bots)
   per_core: 'Load per core'
   percent: 'Percent'
   gap: 'Gap (percentage points)'
@@ -4369,6 +4378,8 @@ detail:
     issues: 'Issues'
     latest: 'Latest release'
     mine: 'My PRs'
+    foreign: 'PRs by others'
+    author: 'By'
     notifications: 'Notifications'
     number: 'No.'
     prs: 'PRs'

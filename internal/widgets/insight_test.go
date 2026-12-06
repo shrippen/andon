@@ -258,3 +258,23 @@ func TestKpiDetailNamedByMetric(t *testing.T) {
 		t.Fatalf("title key = %q, want opt.hours_today", view.Head.TitleKey)
 	}
 }
+
+// The GitHub dialog lists PRs by others with their author, without the
+// update bots the rule skips.
+func TestGitHubDetailListsForeignPRs(t *testing.T) {
+	kind, _ := widgets.Get("github")
+	cfg, _ := widgets.Decode("github", map[string]any{})
+	data := &sources.GitHubDataset{Foreign: []sources.Issue{{Repo: "a/b", Number: 1, Author: "bob"}, {Repo: "a/b", Number: 2, Author: "dependabot[bot]"}}}
+	view := kind.Detail(cfg, map[string]any{"data": data}, ctxFor(enums.ServiceGitHub, nil))
+	for _, b := range view.Body.(*widgets.DetailBody).Blocks {
+		if b.Label.Key != "detail.git.foreign" {
+			continue
+		}
+		rows := b.Data.(widgets.Table).Rows
+		if len(rows) != 1 || rows[0][len(rows[0])-1].Value != "bob" {
+			t.Fatalf("rows: %+v", rows)
+		}
+		return
+	}
+	t.Fatal("no foreign block")
+}
