@@ -296,3 +296,35 @@ func TestPGBackFoldsEvents(t *testing.T) {
 		t.Fatalf("data: %+v", d)
 	}
 }
+
+// TestGiteaForeignPRs: open PRs in the user's repos by someone else
+// are listed; the user's own are not.
+func TestGiteaForeignPRs(t *testing.T) {
+	pr := func(n int, author string) map[string]any {
+		return map[string]any{"number": n, "title": "PR", "html_url": "u", "pull_request": map[string]any{},
+			"repository": map[string]any{"full_name": "alex/app"}, "user": map[string]any{"login": author}}
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/user", func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]any{"login": "alex"})
+	})
+	mux.HandleFunc("/api/v1/repos/issues/search", func(w http.ResponseWriter, r *http.Request) {
+		list := []any{}
+		if r.URL.Query().Get("owner") == "alex" {
+			list = []any{pr(3, "bob"), pr(4, "Alex")}
+		}
+		json.NewEncoder(w).Encode(list)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`[]`)) })
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	out, err := sources.GiteaData.Fetch(context.Background(), sources.Ctx{URL: srv.URL, Secret: "t", VerifyTLS: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := out.(*sources.GiteaDataset)
+	if len(d.Foreign) != 1 || d.Foreign[0].Number != 3 || d.Foreign[0].Author != "bob" {
+		t.Fatalf("foreign: %+v", d.Foreign)
+	}
+}

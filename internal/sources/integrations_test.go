@@ -1045,3 +1045,31 @@ func TestGhostfolio(t *testing.T) {
 		t.Fatalf("demo %+v", d)
 	}
 }
+
+// TestGitHubForeignPRs: with an owner, PRs by others in the owner's
+// repos are searched; without one, none.
+func TestGitHubForeignPRs(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/search/issues" || r.URL.Query().Get("q") != "is:open is:pr -author:@me user:alex" {
+			w.Write([]byte(`[]`))
+			return
+		}
+		w.Write([]byte(`{"items":[{"title":"Add docs","number":9,"pull_request":{},"user":{"login":"bob"},
+			"repository_url":"https://api.github.com/repos/alex/b"}]}`))
+	}))
+	defer srv.Close()
+
+	fetch := func(owner string) *sources.GitHubDataset {
+		raw, err := sources.GitHubData.Fetch(context.Background(), sources.Ctx{URL: srv.URL, Secret: "t", Options: map[string]any{"owner": owner}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return raw.(*sources.GitHubDataset)
+	}
+	if d := fetch("alex"); len(d.Foreign) != 1 || d.Foreign[0].Author != "bob" || d.Foreign[0].Repo != "alex/b" {
+		t.Fatalf("foreign: %+v", d.Foreign)
+	}
+	if d := fetch(""); len(d.Foreign) != 0 {
+		t.Fatalf("without owner: %+v", d.Foreign)
+	}
+}
