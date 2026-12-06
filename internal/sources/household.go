@@ -551,19 +551,28 @@ func ownerRepos(ctx context.Context, api services.KeyedApi, owner string, token 
 
 // githubSearch lists open issues or PRs for a search query; best effort,
 // a failed search leaves the list empty.
+// githubSearch reads every page of a search (at most githubPages), so
+// many bot PRs do not push others off the first.
 func githubSearch(ctx context.Context, api services.KeyedApi, query string) []Issue {
-	raw, err := api.Get(ctx, "search/issues", url.Values{"q": {query}, "per_page": {githubPerPage}})
-	if err != nil {
-		return nil
-	}
 	var out []Issue
-	for _, item := range asList(asMap(raw)["items"]) {
-		m := asMap(item)
-		out = append(out, Issue{
-			Repo:  strings.TrimPrefix(asStr(m["repository_url"]), githubRepoPrefix),
-			Title: asStr(m["title"]), URL: asStr(m["html_url"]), Number: asInt64(m["number"]),
-			Pull: m["pull_request"] != nil, Updated: parseTime(m["updated_at"]), Author: asStr(asMap(m["user"])["login"]),
-		})
+	for page := 1; page <= githubPages; page++ {
+		raw, err := api.Get(ctx, "search/issues", url.Values{"q": {query}, "per_page": {githubPerPage}, "page": {strconv.Itoa(page)}})
+		if err != nil {
+			return out
+		}
+
+		items := asList(asMap(raw)["items"])
+		for _, item := range items {
+			m := asMap(item)
+			out = append(out, Issue{
+				Repo:  strings.TrimPrefix(asStr(m["repository_url"]), githubRepoPrefix),
+				Title: asStr(m["title"]), URL: asStr(m["html_url"]), Number: asInt64(m["number"]),
+				Pull: m["pull_request"] != nil, Updated: parseTime(m["updated_at"]), Author: asStr(asMap(m["user"])["login"]),
+			})
+		}
+		if len(items) < githubPageSize {
+			return out
+		}
 	}
 	return out
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"testing"
 	"time"
 
@@ -326,5 +327,43 @@ func TestGiteaForeignPRs(t *testing.T) {
 	d := out.(*sources.GiteaDataset)
 	if len(d.Foreign) != 1 || d.Foreign[0].Number != 3 || d.Foreign[0].Author != "bob" {
 		t.Fatalf("foreign: %+v", d.Foreign)
+	}
+}
+
+// TestGiteaForeignPRsPage: a human PR behind a full page of bot PRs is
+// still read (the search returns the newest first).
+func TestGiteaForeignPRsPage(t *testing.T) {
+	pr := func(n int, author string) map[string]any {
+		return map[string]any{"number": n, "pull_request": map[string]any{}, "user": map[string]any{"login": author}}
+	}
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/user", func(w http.ResponseWriter, r *http.Request) {
+		json.NewEncoder(w).Encode(map[string]any{"login": "alex"})
+	})
+	mux.HandleFunc("/api/v1/repos/issues/search", func(w http.ResponseWriter, r *http.Request) {
+		list := []any{}
+		switch {
+		case r.URL.Query().Get("owner") != "alex":
+		case r.URL.Query().Get("page") == "2":
+			list = append(list, pr(1, "bob"))
+		default:
+			limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
+			for n := range limit {
+				list = append(list, pr(100+n, "renovate-bot"))
+			}
+		}
+		json.NewEncoder(w).Encode(list)
+	})
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) { w.Write([]byte(`[]`)) })
+	srv := httptest.NewServer(mux)
+	defer srv.Close()
+
+	out, err := sources.GiteaData.Fetch(context.Background(), sources.Ctx{URL: srv.URL, Secret: "t", VerifyTLS: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	foreign := out.(*sources.GiteaDataset).Foreign
+	if len(foreign) == 0 || foreign[len(foreign)-1].Author != "bob" {
+		t.Fatalf("foreign: %d, last %+v", len(foreign), foreign[len(foreign)-1])
 	}
 }
