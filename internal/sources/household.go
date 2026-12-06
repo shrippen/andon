@@ -441,6 +441,7 @@ type GitHubDataset struct {
 	Notifications int
 	Reviews       []Issue // open PRs waiting for my review (token only)
 	MyPRs         []Issue // my own open PRs (token only)
+	Foreign       []Issue // open PRs by others in the owner's repos (token and owner only)
 	// DownloadsEvery is how often the downloads are read; DownloadsAuto
 	// whether that interval was picked by repo count (see downloadsEvery).
 	DownloadsEvery time.Duration
@@ -473,6 +474,9 @@ func fetchGitHub(ctx context.Context, sctx Ctx) (any, error) {
 		}
 		data.Reviews = githubSearch(ctx, api, "is:open is:pr review-requested:@me")
 		data.MyPRs = githubSearch(ctx, api, "is:open is:pr author:@me")
+		if data.Owner != "" {
+			data.Foreign = githubSearch(ctx, api, "is:open is:pr -author:@me user:"+data.Owner)
+		}
 	}
 	return data, nil
 }
@@ -558,7 +562,7 @@ func githubSearch(ctx context.Context, api services.KeyedApi, query string) []Is
 		out = append(out, Issue{
 			Repo:  strings.TrimPrefix(asStr(m["repository_url"]), githubRepoPrefix),
 			Title: asStr(m["title"]), URL: asStr(m["html_url"]), Number: asInt64(m["number"]),
-			Pull: m["pull_request"] != nil, Updated: parseTime(m["updated_at"]),
+			Pull: m["pull_request"] != nil, Updated: parseTime(m["updated_at"]), Author: asStr(asMap(m["user"])["login"]),
 		})
 	}
 	return out

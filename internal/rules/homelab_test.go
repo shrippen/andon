@@ -248,3 +248,20 @@ func TestScrutinyFailedNamesAttrs(t *testing.T) {
 		t.Fatalf("messages: %v", msgs)
 	}
 }
+
+// TestForeignPrRules: each PR by someone else is one warning naming
+// its author, on Gitea and GitHub; update bots are skipped.
+func TestForeignPrRules(t *testing.T) {
+	env := todayEnv(nil)
+	prs := []sources.Issue{{Repo: "alex/app", Number: 3, Author: "bob"}, {Repo: "alex/app", Number: 4, Author: "Renovate-Bot"},
+		{Repo: "alex/app", Number: 5, Author: "eve"}}
+
+	gitea := run(t, "gitea.foreign_pr", &sources.GiteaDataset{Foreign: prs}, env)
+	if len(gitea) != 2 || gitea[0].Severity != enums.SeverityWarn || gitea[0].Params["author"] != "bob" {
+		t.Fatalf("gitea: %+v", gitea)
+	}
+	github := run(t, "github.foreign_pr", &sources.GitHubDataset{Foreign: prs}, env)
+	if len(github) != 2 || github[1].Params["author"] != "eve" || github[0].Fingerprint == github[1].Fingerprint {
+		t.Fatalf("github: %+v", github)
+	}
+}

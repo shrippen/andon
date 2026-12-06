@@ -19,6 +19,7 @@ package rules
 //	github.ci_failed        latest CI run on the default branch failed
 //	github.review_waiting   a PR has waited N days for my review
 //	github.stale_pr         my own PR has not moved for N days
+//	github.foreign_pr       someone else opened a PR in my repo
 //	kdestore.behind_github  a KDE Store entry still has an older version than its GitHub release
 //	energy.cost_rising      last 7 days cost more than factor × the 7 before
 
@@ -189,6 +190,7 @@ func registerEverydayRules() {
 	Register("github.review_waiting", githubSvc, map[string]any{"days": 2.0}, on(githubReviewWaiting))
 	Register("github.stale_pr", githubSvc, map[string]any{"days": 14.0}, on(githubStalePr))
 	Register("github.ci_failed", githubSvc, nil, on(ciFailed))
+	Register("github.foreign_pr", githubSvc, map[string]any{"ignore_authors": botAuthors()}, on(githubForeignPr))
 
 	// The store learns nothing of a release: its upload is easy to forget.
 	Register(storeBehindID, Cross, map[string]any{"days": 1.0}, storeBehind)
@@ -210,6 +212,18 @@ func productNames(list []sources.Product) []string {
 func githubFinding(rule string, level enums.Severity, i sources.Issue, days int) Finding {
 	return svcFinding(githubSvc, rule, fmt.Sprintf("%s#%d", i.Repo, i.Number), rule, level, i.URL,
 		map[string]any{"repo": i.Repo, "number": i.Number, "title": i.Title, "days": days})
+}
+
+// githubForeignPr: someone else's PR in my repo asks nobody, so it is
+// named at once.
+func githubForeignPr(data *sources.GitHubDataset, cfg map[string]any, _ Env) []Finding {
+	var found []Finding
+	for _, pr := range humanPRs(data.Foreign, cfg) {
+		f := githubFinding("github.foreign_pr", enums.SeverityWarn, pr, 0)
+		f.Params["author"] = pr.Author
+		found = append(found, f)
+	}
+	return found
 }
 
 func no2fa(data *sources.VaultwardenDataset, _ map[string]any, _ Env) []Finding {
