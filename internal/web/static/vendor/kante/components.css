@@ -516,13 +516,13 @@ textarea.input{min-height:5.5rem;line-height:1.5;resize:vertical}
 .pill[data-state="failed"]{--c:var(--red)}.pill[data-state="failed"]::before{content:"✕";width:auto;height:auto;background:none;font-size:.75rem;line-height:1}
 .progress{display:flex;flex-direction:column;gap:.45rem}
 .progress-head{display:flex;justify-content:space-between;gap:1rem;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--fg2);font-variant-numeric:tabular-nums}
-.progress-bar{position:relative;isolation:isolate;overflow:hidden;display:flex;height:8px;background:var(--bg-hard)}
+.progress-bar{position:relative;isolation:isolate;display:flex;height:8px;background:var(--bg-hard)}
 .progress-bar>i{display:block;height:100%;background:var(--primary);width:var(--p)}
 .progress-segs{display:flex;gap:3px}
 .progress-segs>i{flex:1;height:10px;background:var(--bg-hard)}
 .progress-segs>i.on{background:var(--primary)}
 .progress-segs[data-tier="green"]>i.on{background:var(--aqua)}.progress-segs[data-tier="red"]>i.on{background:var(--red)}
-.progress-bar.is-indeterminate{background:repeating-linear-gradient(-45deg,var(--yellow) 0 8px,var(--bg-hard) 8px 16px);background-size:22.63px 22.63px}
+.progress-bar.is-indeterminate{overflow:hidden;background:repeating-linear-gradient(-45deg,var(--yellow) 0 8px,var(--bg-hard) 8px 16px);background-size:22.63px 22.63px}
 .progress-bar>i[data-tier="green"]{background:var(--aqua)}.progress-bar>i[data-tier="yellow"]{background:var(--warn)}.progress-bar>i[data-tier="red"]{background:var(--red)}
 .toast{position:relative;overflow:hidden;background:var(--bg-panel);border-top:4px solid var(--info);padding:.7rem 1rem;display:flex;align-items:center;gap:.8rem;font-family:var(--font-mono);font-size:.75rem;letter-spacing:.04em;color:var(--fg1);max-width:26rem;
   --cut:var(--cut-m);clip-path:var(--cut-shape)}
