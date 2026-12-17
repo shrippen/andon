@@ -171,6 +171,45 @@
   <h2 lang="en">Changes</h2><h2 lang="de">Änderungen</h2>
   <p lang="en">What each release brought, newest first. Every release adds an entry here and the same notes on the release page.</p><p lang="de">Was jede Version gebracht hat, die neueste zuerst. Jede Version bekommt hier einen Eintrag und dieselben Notizen auf der Release-Seite.</p>
   <ol class="changelog">
+    <li class="release" id="v0.9.0">
+      <div class="release-head"><b class="release-version">0.9.0</b><time datetime="2026-12-17"><span lang="en">17 Dec 2026</span><span lang="de">17. Dez. 2026</span></time></div>
+      <div class="release-body">
+        <p class="release-lead"><span lang="en">This release corrects figures of the VAT return: with taxation by payments 0.8.0 put Kz 21 in the wrong month, and it counted foreign VAT as input VAT. The VAT check itself is rebuilt around the bank list, with the receipt beside the fields, and Andon now learns from your bookings and suggests what no fixed rule knows.</span><span lang="de">Diese Version berichtigt Kennzahlen der Umsatzsteuer-Voranmeldung: 0.8.0 setzte Kz 21 bei Ist-Versteuerung in den falschen Monat und zählte ausländische Umsatzsteuer als Vorsteuer. Der USt-Abgleich selbst ist um die Bankliste neu gebaut, mit dem Beleg neben den Feldern, und Andon lernt jetzt aus deinen Buchungen und schlägt vor, was keine feste Regel weiß.</span></p>
+        <div class="release-group" data-kind="new"><h3><span lang="en">New</span><span lang="de">Neu</span></h3><ul>
+          <li><span lang="en">VAT check rebuilt: the list counts what is done, open, unsorted and private, and every entry says why it is still open. A table sets bank, receipt and suggestion beside what goes into the expense; a click takes a value over.</span><span lang="de">USt-Abgleich neu gebaut: Die Liste zählt, was fertig, offen, unsortiert und privat ist, und jeder Eintrag sagt, warum er noch offen ist. Eine Tabelle stellt Bank, Beleg und Vorschlag neben das, was in die Ausgabe kommt; ein Klick übernimmt einen Wert.</span></li>
+          <li><span lang="en">The receipt stands beside the fields, with amount, date and number marked in the document (a scan without a text layer stays unmarked). A frame shows up to 30 pages, the rest opens in a new tab.</span><span lang="de">Der Beleg steht neben den Feldern, Betrag, Datum und Nummer sind im Dokument markiert (ein Scan ohne Textebene bleibt ohne Markierung). Der Rahmen zeigt bis zu 30 Seiten, der Rest öffnet sich im neuen Tab.</span></li>
+          <li><span lang="en">A business share and a private note can be set on an expense. Its date is now the receipt's, the bank day is the day it was paid.</span><span lang="de">Betrieblicher Anteil und private Notiz lassen sich an einer Ausgabe setzen. Ihr Datum ist jetzt das des Belegs, der Banktag ist der Tag der Zahlung.</span></li>
+          <li><span lang="en">Learned suggestions: from your data and decisions Andon learns vendor, category, tax, EÜR line, share and note of a booking, private or business, Sure categories, Kimai project and activity for gaps in the week, the class of a ride, and which mails are invoices. It only suggests; nothing is filled in until you click. The models stay on your instance; Settings → Instance → Learning turns them off, trains or resets them.</span><span lang="de">Gelernte Vorschläge: Aus deinen Daten und Entscheidungen lernt Andon Lieferant, Kategorie, Steuer, EÜR-Zeile, Anteil und Notiz einer Buchung, privat oder geschäftlich, Sure-Kategorien, Kimai-Projekt und -Tätigkeit für Lücken der Woche, die Art einer Fahrt und welche Mails Rechnungen sind. Es bleibt beim Vorschlag; gefüllt wird erst, wenn du klickst. Die Modelle bleiben auf deiner Instanz; Einstellungen → Instanz → Lernmodell schaltet sie ab, trainiert sie oder setzt sie zurück.</span></li>
+          <li><span lang="en">"Not an invoice" hides a mail from the list of invoice mails, with undo.</span><span lang="de">„Keine Rechnung“ blendet eine Mail aus der Liste der Rechnungsmails aus, mit Rückgängig.</span></li>
+          <li><span lang="en">Jidoka, the runner for scheduled scripts, as a service: its jobs appear beside Healthchecks in the heartbeats tile, with their run history in the dialog, and hints name failed jobs, job files that did not load and channels that cannot send.</span><span lang="de">Jidoka, der Dienst für Skripte nach Zeitplan, als neue Verbindung: Seine Jobs stehen neben Healthchecks in der Kachel der Herzschläge, mit ihrem Verlauf im Dialog, und Hinweise nennen gescheiterte Jobs, nicht geladene Jobdateien und Kanäle, die nicht senden können.</span></li>
+          <li><span lang="en">A hint when someone else opens a pull request in one of your Gitea or GitHub repositories; until now only requested reviews and your own pull requests gave one. Update bots are left out, the list of ignored authors is yours to change. GitHub needs a token and the owner option.</span><span lang="de">Ein Hinweis, wenn jemand anders in einem deiner Repositories auf Gitea oder GitHub einen Pull Request öffnet; bisher gab es ihn nur bei angefragten Reviews und eigenen Pull Requests. Update-Bots sind ausgenommen, die Liste der ausgenommenen Autoren lässt sich ändern. GitHub braucht dafür ein Token und die Option „owner“.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="improved"><h3><span lang="en">Improved</span><span lang="de">Verbessert</span></h3><ul>
+          <li><span lang="en">"Check before filing" under the ELSTER figures names each booking Andon cannot place instead of guessing or dropping it: a tax rate without a Kennzahl, 0 % at home or without a country, foreign VAT, a vendor without a country, a bank amount booked as net, a refunded payment.</span><span lang="de">„Vor dem Melden prüfen“ unter den ELSTER-Kennzahlen nennt jede Buchung, die Andon nicht einordnen kann, statt zu raten oder sie wegzulassen: ein Steuersatz ohne Kennzahl, 0 % im Inland oder ohne Land, ausländische Umsatzsteuer, ein Lieferant ohne Land, ein als Netto gebuchter Bankbetrag, eine erstattete Zahlung.</span></li>
+          <li><span lang="en">Pages answer faster, most of all the VAT check, billing, the year, connections and the settings: in the demo the server needs 29 instead of 97 ms for billing and 28 instead of 83 ms for a board (before and after the change, ±20 %).</span><span lang="de">Seiten antworten schneller, vor allem USt-Abgleich, Abrechnung, Jahr, Verbindungen und Einstellungen: In der Demo braucht der Server für die Abrechnung 29 statt 97 ms und für ein Board 28 statt 83 ms (vor und nach der Änderung, ±20 %).</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="fixed"><h3><span lang="en">Fixed</span><span lang="de">Behoben</span></h3><ul>
+          <li><span lang="en">VAT return, Kz 21 (services to EU businesses): with taxation by payments it followed the payment and so stood in a later month. It now follows the invoice date, like the recapitulative statement (§ 18b UStG).</span><span lang="de">Voranmeldung, Kz 21 (Leistungen an Unternehmen in der EU): Bei Ist-Versteuerung zählte sie nach der Zahlung und stand so in einem späteren Monat. Sie zählt jetzt nach dem Rechnungsdatum, wie die Zusammenfassende Meldung (§ 18b UStG).</span></li>
+          <li><span lang="en">VAT return, Kz 66 and the amount due: VAT of another country counted as input VAT. It is left out now.</span><span lang="de">Voranmeldung, Kz 66 und Zahllast: Umsatzsteuer eines anderen Landes zählte als Vorsteuer. Sie bleibt jetzt außen vor.</span></li>
+          <li><span lang="en">VAT return, Kz 45: invoices with 0 % at home or to a customer without a country were counted there. They are listed for you to check instead.</span><span lang="de">Voranmeldung, Kz 45: Rechnungen mit 0 % im Inland oder an Kunden ohne Land wurden dort gezählt. Sie stehen jetzt zum Prüfen in der Liste.</span></li>
+          <li><span lang="en">The VAT check often picked the wrong vendor: a short name such as "OBI GmbH" matched every booking of a GmbH, "Deutsche Post" every "Deutsche …". The brand decides now.</span><span lang="de">Der USt-Abgleich nahm oft den falschen Lieferanten: Ein kurzer Name wie „OBI GmbH“ passte auf jede Buchung einer GmbH, „Deutsche Post“ auf jedes „Deutsche …“. Jetzt entscheidet die Marke.</span></li>
+          <li><span lang="en">A receipt picked from the search was dropped without a word when the expense was written; the link in Paperless was missing.</span><span lang="de">Ein in der Suche gewählter Beleg fiel beim Schreiben der Ausgabe ohne Hinweis weg; die Verknüpfung in Paperless fehlte.</span></li>
+          <li><span lang="en">The EÜR field looked chosen on the bundle's categories page, but the VAT check, the EÜR lines and the export did not use it until it was saved.</span><span lang="de">Das EÜR-Feld sah auf der Kategorien-Seite des Verbunds gewählt aus, USt-Abgleich, EÜR-Zeilen und Export nutzten es aber erst nach dem Speichern.</span></li>
+          <li><span lang="en">In a personal mailbox, marking a mail as read or sent could also mark another user's mail with the same number.</span><span lang="de">In einem persönlichen Postfach konnte „gelesen“ oder „gesendet“ auch die Mail eines anderen Benutzers mit derselben Nummer markieren.</span></li>
+          <li><span lang="en">Sign-in through an OIDC provider: the library that reads its tokens is updated, as a crafted answer could exhaust the server (GO-2026-6810).</span><span lang="de">Anmeldung über einen OIDC-Anbieter: Die Bibliothek, die dessen Tokens liest, ist aktualisiert, weil eine präparierte Antwort den Server auslasten konnte (GO-2026-6810).</span></li>
+          <li><span lang="en">Scrutiny 0.10 and later: failed disks show their reason again.</span><span lang="de">Scrutiny ab 0.10: Ausgefallene Festplatten nennen wieder ihren Grund.</span></li>
+        </ul></div>
+        <div class="release-group" data-kind="breaking"><h3><span lang="en">Note</span><span lang="de">Beachten</span></h3><ul>
+          <li><span lang="en">Check your filed VAT returns: periods you marked as filed show "correction due" when one of the figures above changes for them. Andon files nothing itself; whether a correction is needed is for you or your tax adviser to decide.</span><span lang="de">Prüfe deine abgegebenen Voranmeldungen: Als gemeldet gemerkte Zeiträume zeigen „Berichtigung fällig“, wenn sich eine der Kennzahlen oben für sie ändert. Andon meldet nichts selbst; ob eine Berichtigung nötig ist, entscheidest du oder deine Steuerberatung.</span></li>
+          <li><span lang="en">Migrations 0028 and 0029 run at start; back up before the update, because going back to 0.8.0 needs that backup.</span><span lang="de">Die Migrationen 0028 und 0029 laufen beim Start; sichere vor dem Update, denn der Weg zurück zu 0.8.0 braucht diese Sicherung.</span></li>
+        </ul></div>
+        <div class="release-shots">
+          <figure><img lang="en" src="shots/release-0.9.0-vat-en.webp" alt="The VAT check: the bank list, the fields of one debit and its receipt (demo data)" loading="lazy"><img lang="de" src="shots/release-0.9.0-vat-de.webp" alt="Der USt-Abgleich: die Bankliste, die Felder einer Abbuchung und ihr Beleg (Demodaten)" loading="lazy"><figcaption><span lang="en">The VAT check: the bank list, the fields of one debit and its receipt (demo data)</span><span lang="de">Der USt-Abgleich: die Bankliste, die Felder einer Abbuchung und ihr Beleg (Demodaten)</span></figcaption></figure>
+          <figure><img lang="en" src="shots/release-0.9.0-jidoka-en.webp" alt="Jidoka&#x27;s jobs and the Healthchecks checks in one heartbeats dialog (demo data)" loading="lazy"><img lang="de" src="shots/release-0.9.0-jidoka-de.webp" alt="Jidokas Jobs und die Checks von Healthchecks in einem Dialog der Herzschläge (Demodaten)" loading="lazy"><figcaption><span lang="en">Jidoka's jobs and the Healthchecks checks in one heartbeats dialog (demo data)</span><span lang="de">Jidokas Jobs und die Checks von Healthchecks in einem Dialog der Herzschläge (Demodaten)</span></figcaption></figure>
+        </div>
+        <a class="release-notes" href="https://github.com/shrippen/andon/compare/v0.8.0...v0.9.0"><span lang="en">All changes since 0.8.0 →</span><span lang="de">Alle Änderungen seit 0.8.0 →</span></a>
+      </div>
+    </li>
     <li class="release" id="v0.8.0">
       <div class="release-head"><b class="release-version">0.8.0</b><time datetime="2026-11-03"><span lang="en">3 Nov 2026</span><span lang="de">3. Nov. 2026</span></time></div>
       <div class="release-body">
@@ -268,6 +307,9 @@
         <a class="release-notes" href="https://github.com/shrippen/andon/compare/v0.6.0...v0.7.0"><span lang="en">All changes since 0.6.0 →</span><span lang="de">Alle Änderungen seit 0.6.0 →</span></a>
       </div>
     </li>
+  </ol>
+  <details class="changelog-more"><summary><span lang="en">Older releases</span><span lang="de">Ältere Versionen</span></summary>
+    <ol class="changelog">
     <li class="release" id="v0.6.0">
       <div class="release-head"><b class="release-version">0.6.0</b><time datetime="2026-10-07"><span lang="en">7 Oct 2026</span><span lang="de">7. Okt. 2026</span></time></div>
       <div class="release-body">
@@ -317,9 +359,6 @@
         <a class="release-notes" href="https://github.com/shrippen/andon/compare/v0.5.0...v0.6.0"><span lang="en">All changes since 0.5.0 →</span><span lang="de">Alle Änderungen seit 0.5.0 →</span></a>
       </div>
     </li>
-  </ol>
-  <details class="changelog-more"><summary><span lang="en">Older releases</span><span lang="de">Ältere Versionen</span></summary>
-    <ol class="changelog">
     <li class="release" id="v0.5.0">
       <div class="release-head"><b class="release-version">0.5.0</b><time datetime="2026-10-03"><span lang="en">3 Oct 2026</span><span lang="de">3. Okt. 2026</span></time></div>
       <div class="release-body">
@@ -381,7 +420,7 @@
       <div><h4><span lang="en">Source</span><span lang="de">Quelltext</span></h4><a href="https://github.com/shrippen/andon">GitHub</a><a href="https://github.com/shrippen/andon/issues">Issues</a><a href="https://github.com/shrippen/andon/releases">Releases</a></div>
     </nav>
   </div>
-  <div class="foot-meta"><p>GPL-3.0 · shrippen · <a href="#changes">v0.8</a></p></div>
+  <div class="foot-meta"><p>GPL-3.0 · shrippen · <a href="#changes">v0.9</a></p></div>
 </footer>
 
 </body>
