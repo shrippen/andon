@@ -105,5 +105,5 @@ All under `internal/` unless the path starts elsewhere.
   audit).
 - The workbenches copied the same loading, writing and page flow (`AUDIT.md`, finding 7).
 - Some routes check the admin right themselves (settings page, own CSS, the hint
-  at the connection test); behind the settings page the service checks the right only when writing
-  (not in `AUDIT.md`).
+  at the connection test); behind the settings page the services check the right
+  on every write, but only on some reads (not in `AUDIT.md`).
