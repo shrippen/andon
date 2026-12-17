@@ -36,6 +36,7 @@ This release corrects figures of the VAT return: with taxation by payments 0.8.0
 #### Note
 - Check your filed VAT returns: a period you marked as filed shows "correction due" when one of its figures changes, but the page lists only the five latest periods, the current one included. Open older ones by address (/vat?span=2026-07), and compare periods you did not mark with what you filed. Andon files nothing itself; whether a correction is needed is for you or your tax adviser to decide.
 - Migrations 0028 and 0029 run at start; back up before the update, because going back to 0.8.0 needs that backup.
+- Sign-in through an OIDC provider fails if the provider publishes an RSA key of more than 4096 bits, even beside smaller ones; the updated library rejects such keys.
 - VAT check: the public note of a new expense no longer takes the booking text by itself; left empty, it counts as missing.
 
 ![The VAT check: the bank list, the fields of one debit and its receipt (demo data)](https://shrippen.github.io/andon/shots/release-0.9.0-vat-en.webp)
@@ -73,6 +74,7 @@ Diese Version berichtigt Kennzahlen der Umsatzsteuer-Voranmeldung: 0.8.0 setzte 
 #### Hinweis
 - Prüfe deine abgegebenen Voranmeldungen: Ein als gemeldet gemerkter Zeitraum zeigt „Berichtigung fällig“, wenn sich eine seiner Kennzahlen ändert, die Seite listet aber nur die fünf neuesten Zeiträume, den laufenden mitgezählt. Ältere öffnest du über die Adresse (/vat?span=2026-07), und nicht gemerkte vergleichst du mit dem, was du gemeldet hast. Andon meldet nichts selbst; ob eine Berichtigung nötig ist, entscheidest du oder deine Steuerberatung.
 - Die Migrationen 0028 und 0029 laufen beim Start; sichere vor dem Update, denn der Weg zurück zu 0.8.0 braucht diese Sicherung.
+- Die Anmeldung über einen OIDC-Anbieter scheitert, wenn der Anbieter einen RSA-Schlüssel mit mehr als 4096 Bit veröffentlicht, auch neben kleineren; die aktualisierte Bibliothek lehnt solche Schlüssel ab.
 - USt-Abgleich: Die öffentliche Notiz einer neuen Ausgabe übernimmt den Buchungstext nicht mehr von selbst; bleibt sie leer, gilt sie als fehlend.
 
 ![Der USt-Abgleich: die Bankliste, die Felder einer Abbuchung und ihr Beleg (Demodaten)](https://shrippen.github.io/andon/shots/release-0.9.0-vat-de.webp)
