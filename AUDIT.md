@@ -12,14 +12,14 @@ Andon bleibt wartbar, weder besser noch schlechter als beim letzten Audit. Die a
 | längste Funktion (Zeilen) | 3527 | 3527 (das ganze Hauptskript); Go 380 (`load` in `internal/services/widgetlib/display.go`) |
 
 ## Funde
-### 1. Die Prüfung „Darf dieser Benutzer an diese Verbindung?“ ist 15-mal ausgeschrieben (neu)
-Wer eine Verbindung ansieht oder ändert, durchläuft immer dieselben Schritte: Verbindung laden, „gibt es nicht“ melden, Recht ermitteln, Recht vergleichen. Dieser Block steht 15-mal in fünf Dateien desselben Pakets. Eine Hilfsfunktion dafür gibt es schon, sie kann aber nur das Recht „benutzen“ und wird nur in ihrer eigenen Datei verwendet. Wer eine neue Aktion baut, muss den Block richtig abschreiben; fehlt der Vergleich, ist die Aktion für jeden offen. Wer die Rechteregel ändert, muss alle Stellen finden.
+### 1. Die Prüfung „Darf dieser Benutzer an diese Verbindung?“ ist 13-mal ausgeschrieben (neu)
+Wer eine Verbindung ansieht oder ändert, durchläuft fast immer dieselben Schritte: Verbindung laden, „gibt es nicht“ melden, Recht ermitteln, Recht vergleichen. Dieser Block steht 13-mal in vier Dateien desselben Pakets. Daneben gibt es schon drei Hilfsfunktionen, jede für ein anderes Recht („verwalten“, „benutzen“, je nach Zugangsart) und jede fast nur in ihrer eigenen Datei benutzt. Wer eine neue Aktion baut, muss den Block richtig abschreiben; fehlt der Vergleich, ist die Aktion für jeden offen. Wer die Rechteregel ändert, muss alle Stellen finden.
 
-Vorschlag: eine Funktion, die Verbindung und verlangtes Recht entgegennimmt, und alle Stellen darauf umstellen.
+Vorschlag: eine Funktion, die Verbindung und verlangtes Recht entgegennimmt, statt der drei Hilfen, und alle Stellen darauf umstellen.
 
-Aufwand klein bis mittel. Risiko gering: Das Paket hat Tests zu Rechten, Umzug und Übernahme.
+Aufwand klein bis mittel. Risiko gering: Das Paket hat Tests zu Rechten, Umzug und Übernahme. Zwei Stellen weichen ab: Löschen und neue Webhook-Adresse melden bei fehlender Verbindung Erfolg statt „gibt es nicht“ (`connections.go:508`, `:533`); das muss beim Umstellen bleiben oder bewusst geändert werden.
 
-Beleg: `internal/services/connections/connections.go:219`, `:357`, `:481`, `:508`, `:533`, `:588`, `:670`, `:738`; `internal/services/connections/health.go:125`, `:153`; `internal/services/connections/signin.go:110`, `:170`; `internal/services/connections/move.go:90`; `internal/services/connections/adopt.go:91`; vorhandene Hilfe `internal/services/connections/caps.go:92`.
+Beleg: `internal/services/connections/connections.go:219`, `:357`, `:481`, `:508`, `:533`, `:588`, `:670`, `:738`; `internal/services/connections/health.go:125`, `:153`; `internal/services/connections/signin.go:110`, `:170`; `internal/services/connections/move.go:90`; vorhandene Hilfen `internal/services/connections/adopt.go:90`, `internal/services/connections/caps.go:92`, `internal/services/connections/signin.go:43`.
 
 ### 2. Die Namen der gespeicherten Instanzeinstellungen stehen doppelt, teils als bloßer Text (alter Fund 1, offen)
 Vier Namen („security“, „oidc“, „registration“, „dawarich_shared“) sind an je zwei Stellen von Hand geschrieben. Wer einen nur an einer Stelle umbenennt, liest an der anderen still einen leeren Wert. Zwei davon steuern die Anmeldung: ob nur die zentrale Anmeldung erlaubt ist und ob Admins einen zweiten Faktor brauchen. Beide Vorgaben wären dann ohne Meldung aus.
@@ -48,8 +48,8 @@ Aufwand klein bis mittel. Risiko gering: Die Regelseite hat Tests, für die Kach
 
 Beleg: Steuersatz `internal/rules/crossfin.go:28`, `internal/widgets/insight.go:20`, `internal/web/routes_spaces.go:20`, `internal/web/templates/spaces.html:62`; Stundensatz `internal/rules/crossfin.go:33`, `internal/widgets/crossfin.go:186`; interne Kunden `internal/widgets/catalog.go:341`, `internal/services/billing/billing.go:166`; Vorbild `internal/metrics/costs.go:49`, `internal/metrics/travelstats.go:38`.
 
-### 5. „Kein Recht“ und „gibt es nicht“ haben je zehn verschiedene Fassungen (neu)
-Zehn Dienste legen für „kein Recht“ einen eigenen Fehler an, zehn für „gibt es nicht“. Andere benutzen den gemeinsamen, den es für beide schon gibt. Damit die Oberfläche richtig antwortet, führt sie eine Liste aller Fassungen von Hand. Die Liste hat schon Lücken: „Kein Recht“ aus dem Lernmodell fehlt, ebenso „gibt es nicht“ aus Verbund und Schreibprotokoll. Beim Verbund fangen drei Seiten den Fehler deshalb einzeln ab. Ein neuer Dienst mit eigener Fassung antwortet falsch, bis jemand die Liste ergänzt.
+### 5. „Kein Recht“ und „gibt es nicht“ haben zehn und neun eigene Fassungen (neu)
+Zehn Dienste legen für „kein Recht“ einen eigenen Fehler an, neun für „gibt es nicht“. Andere benutzen den gemeinsamen, den es für beide schon gibt. Damit die Oberfläche richtig antwortet, führt sie eine Liste aller Fassungen von Hand. Die Liste hat schon Lücken: „Kein Recht“ aus dem Lernmodell fehlt, ebenso „gibt es nicht“ aus Verbund und Schreibprotokoll. Beim Verbund fangen drei Seiten den Fehler deshalb einzeln ab. Ein neuer Dienst mit eigener Fassung antwortet falsch, bis jemand die Liste ergänzt.
 
 Vorschlag: überall die zwei gemeinsamen Fehler verwenden; eigene Texte bleiben nur, wo sie etwas anderes sagen.
 
@@ -70,9 +70,9 @@ Beleg ohne Aufrufer: `internal/outbound/homelable.go:49`, `internal/repos/conten
 
 Vorschlag: Die Reste löschen, die Bestandsliste mit `--update` kürzen und den Texte-Test um „nicht benutzt“ ergänzen.
 
-Aufwand klein. Risiko gering: Übersetzer und Tests melden fehlende Funktionen und Texte. Die Gestaltungsregeln prüft kein Test.
+Aufwand klein. Risiko gering: Übersetzer und Tests melden fehlende Funktionen und Texte. Die Gestaltungsregeln prüft kein Test; in `andon.css:496` ist nur `.hint-note` tot, `.hint-more` daneben ist in Gebrauch (`internal/web/templates/hints.html:141`).
 
-Beleg: `internal/widgets/tile.go:142`, `internal/widgets/tile.go:148`, nur in Tests `internal/metrics/vatcheck.go:547`, `internal/rules/base.go:151`; Vorlagenhilfen `internal/web/render.go:120`, `:125`; Texte z. B. `learn.was_reset`, `learn.trained`, `security.boards_only`, `conn.hygiene`, `conn.never_ok`, `share.all_users` in `internal/i18n/catalogs/de.yml` (Zeilen 8106, 8105, 2075, 1664, 1674, 1998); Gestaltung `internal/web/static/andon.css:496`, `:513`, `:553`, `:775`. Weitere: `internal/caps/caps.go:246`, `internal/caps/categories.go:48`, `internal/caps/declared.go:126`, `internal/outbound/homelable.go:49`, `internal/outbound/mail.go:79`, `internal/outbound/snipe.go:60`, `internal/progress/progress.go:55`, `internal/repos/content/boards.go:170`, `internal/repos/content/content.go:429`, `internal/repos/content/content.go:507`, `internal/repos/users/users.go:192`, `internal/services/auth/auth.go:147`, `internal/services/connections/connections.go:642`, `internal/services/receipts/worklist.go:271`, `internal/services/widgetlib/widgetlib.go:295`. Davon benutzen Tests noch `Holders`, `TakeOutbox`, `SnipeAssetDelete`, `UpdateTOTPSecret`, `ResetThrottle`; bei `ScansFor` kann der Testtreffer auch die gleichnamige Methode sein.
+Beleg: `internal/widgets/tile.go:142`, `internal/widgets/tile.go:148`, nur in Tests `internal/metrics/vatcheck.go:547`, `internal/rules/base.go:151`; Vorlagenhilfen `internal/web/render.go:120`, `:125`; Texte z. B. `learn.was_reset`, `learn.trained`, `security.boards_only`, `conn.hygiene`, `conn.never_ok`, `share.all_users` in `internal/i18n/catalogs/de.yml` (Zeilen 8106, 8105, 2075, 1664, 1674, 1998); Gestaltung `internal/web/static/andon.css:496`, `:513`, `:553`, `:775`. Weitere: `internal/caps/caps.go:246`, `internal/caps/categories.go:48`, `internal/caps/declared.go:126`, `internal/outbound/homelable.go:49`, `internal/outbound/mail.go:79`, `internal/outbound/snipe.go:60`, `internal/progress/progress.go:55`, `internal/repos/content/boards.go:170`, `internal/repos/content/content.go:429`, `internal/repos/content/content.go:507`, `internal/repos/users/users.go:192`, `internal/services/auth/auth.go:147`, `internal/services/connections/connections.go:642`, `internal/services/receipts/worklist.go:271`, `internal/services/widgetlib/widgetlib.go:295`. Davon benutzen Tests noch `Holders`, `TakeOutbox`, `SnipeAssetDelete`, `UpdateTOTPSecret`, `ResetThrottle`, `ScansFor`, `widgetlib.Delete`, `progress.Get` und `AllCategories`.
 
 ### 7. Die Werkbänke haben Laden, Schreiben und Seitenablauf kopiert (alter Fund 9, offen, erweitert)
 **Dienste.** Eine Werkbank ist eine Seite, auf der man Änderungen prüft und dann in einen Dienst schreibt. Das Laden (Verbund wählen, letzte Auswahl lesen) steht zwölfmal fast gleich da, die Regel „frische Daten, sonst die zwischengespeicherten“ 13-mal.
@@ -91,7 +91,7 @@ Vorschlag: Rückadresse, Meldung und das Lesen der Meldung je einmal in `bench.g
 
 Aufwand mittel (rund zehn Dateien, je wenige Zeilen). Risiko mittel: Tests prüfen das Öffnen der Seiten. Für das Absenden fand ich nur bei Belegen und Mehrwertsteuer einen Web-Test; für die acht kommt er zuerst.
 
-Beleg: `internal/web/routes_categorize.go:23`–`:71`, `internal/web/routes_feeds.go:23`–`:71`, `internal/web/routes_vendors.go:23`–`:71`, `internal/web/routes_dunning.go:26`, `internal/web/routes_inventory.go:23`, `internal/web/routes_purchases.go:24`, `internal/web/routes_subs.go:24`, `internal/web/routes_updates.go:25`; gleiche Schleife in `internal/web/routes_euer.go:43`, `internal/web/routes_vat.go:62`, `internal/web/routes_week.go:42`; vorhandene Hilfe `internal/web/bench.go:82`.
+Beleg: `internal/web/routes_categorize.go:23`–`:69`, `internal/web/routes_feeds.go:23`–`:69`, `internal/web/routes_vendors.go:23`–`:69`, `internal/web/routes_dunning.go:26`, `internal/web/routes_inventory.go:23`, `internal/web/routes_purchases.go:24`, `internal/web/routes_subs.go:24`, `internal/web/routes_updates.go:25`; gleiche Schleife in `internal/web/routes_euer.go:43`, `internal/web/routes_vat.go:62`, `internal/web/routes_week.go:42`; vorhandene Hilfe `internal/web/bench.go:82`.
 
 ### 8. Zwei Dienste umgehen die Datenbankschicht, und die automatische Schichtprüfung sieht weder das noch die unteren Schichten (alte Funde 4 und 5, offen)
 Das Umbenennen eines Teams und das Ändern eines Freigaberechts schreiben ihren Datenbankbefehl selbst. Wer die Tabellen ändert, findet diese Stellen in der Datenbankschicht nicht. Die Schichtprüfung kennt nur die fünf oberen Schichten. Greift eine untere nach oben, meldet es niemand; das Schreiben an Homelable benutzt so bereits Typen aus den Auswertungen. `ARCHITECTURE.md` sagt im Abschnitt „Layers“ trotzdem, der Test beweise die Regeln für jede Schicht, und nennt die Lücke erst unter den Abweichungen.
@@ -103,7 +103,7 @@ Aufwand klein. Risiko gering, Tests vorhanden.
 Beleg: `internal/services/teams/teams.go:277`, `internal/services/shares/shares.go:254`, `internal/arch/layers_test.go`, `internal/outbound/homelable.go:27`, `internal/outbound/homelable.go:56`.
 
 ### 9. Kleine Hilfen stehen mehrfach im Code: Zahlen aus Einstellungen, Werte in Hinweisen, Firmennamen (alte Funde 3 und 7, offen, erweitert)
-**Zahlen aus Einstellungen.** Zwei der fünf Umwandlungen sind wörtlich gleich und lesen eine ganze Zahl still als 0. Die übrigen erkennen je etwas anderes. Wer eine Einstellung einbaut, muss alle vergleichen. Daneben gibt es weitere Doppel: das Nachschlagen eines Pfads in einer fremden Antwort, die Farbe zu einer Hinweisstufe und die Kurzkennung eines Hinweises.
+**9a Zahlen aus Einstellungen.** Zwei der fünf Umwandlungen sind wörtlich gleich und lesen eine ganze Zahl still als 0. Die übrigen erkennen je etwas anderes. Wer eine Einstellung einbaut, muss alle vergleichen. Daneben gibt es weitere Doppel: das Nachschlagen eines Pfads in einer fremden Antwort, die Farbe zu einer Hinweisstufe und die Kurzkennung eines Hinweises.
 
 Vorschlag: Je eine Fassung behalten, die alle Fälle kann, und die anderen durch sie ersetzen.
 
@@ -111,15 +111,15 @@ Aufwand klein. Risiko niedrig; ein Test der Zahlumwandlung kommt zuerst.
 
 Beleg: `internal/widgets/start.go:69`, `internal/widgets/crossfin.go:195`, `internal/widgets/detail_parts.go:184`, `internal/widgets/thresholds.go:94`, `internal/widgets/tile.go:237`; Pfad `internal/sources/jsonapi.go:132`, `internal/widgets/more.go:376`; Farbe `internal/web/charts.go:336`, `internal/widgets/detail_overview.go:192`; Kennung `internal/metrics/week.go:129`, `internal/rules/invoices.go:79`.
 
-**Werte in Hinweisen.** Die Regeln runden auf Cent und setzen Euro ein, die Kacheln nicht, die Belegprüfung lässt die Währung weg. Wer eine neue Art Wert einführt, muss alle Stellen finden. Die Anleitung in `agent.md` nennt Hilfen, die es nicht gibt, und führt damit jeden neuen Autor zur nächsten eigenen Fassung.
+**9b Werte in Hinweisen.** Die Regeln runden auf Cent und setzen Euro ein, die Kacheln nicht, die Belegprüfung lässt die Währung weg. Wer eine neue Art Wert einführt, muss alle Stellen finden. Die Anleitung in `agent.md` nennt Hilfen, die es nicht gibt, und führt damit jeden neuen Autor zur nächsten eigenen Fassung.
 
 Vorschlag: Die Hilfen einmal in `internal/i18n` anlegen, neben dem Leser `Typed`, und alle Stellen umstellen.
 
 Aufwand klein bis mittel. Risiko gering.
 
-Beleg: `internal/rules/base.go:256`–`:279`, `internal/metrics/story.go:55`, `:59`, `internal/metrics/info.go:40`, `:56`, `internal/metrics/ops.go:79`–`:110`, `internal/widgets/detailbody.go:205`–`:226`, `internal/services/receipts/match.go:257`; Leser `internal/i18n/i18n.go:148`.
+Beleg: `internal/rules/base.go:256`–`:279`, `internal/metrics/story.go:55`, `:59`, `internal/metrics/info.go:40`, `:56`, `internal/metrics/ops.go:79`–`:110`, `internal/widgets/detailbody.go:205`–`:226`, `internal/services/receipts/match.go:257`; Leser `internal/i18n/i18n.go:138`.
 
-**Firmennamen.** Andon erkennt, ob „Hetzner Online GmbH“ in einer Mail derselbe Lieferant ist wie „Hetzner“ in der Buchhaltung. Dafür gibt es drei Listen der Rechtsformen (GmbH, AG …) mit verschiedenem Inhalt und mehrere Zerlegungen in Wörter. Nur der Abgleich von Buchungen schreibt Umlaute um. Für ihn ist „Müller“ gleich „MUELLER“, für den Hinweis „Rechnung nicht erfasst“ und für die Suche nach doppelten Lieferanten nicht. Wer eine Verwechslung behebt, behebt sie nur an einer Stelle. Die Umschrift der Umlaute selbst steht dreimal im Code.
+**9c Firmennamen.** Andon erkennt, ob „Hetzner Online GmbH“ in einer Mail derselbe Lieferant ist wie „Hetzner“ in der Buchhaltung. Dafür gibt es drei Listen der Rechtsformen (GmbH, AG …) mit verschiedenem Inhalt und mehrere Zerlegungen in Wörter. Nur der Abgleich von Buchungen schreibt Umlaute um. Für ihn ist „Müller“ gleich „MUELLER“, für den Hinweis „Rechnung nicht erfasst“ und für die Suche nach doppelten Lieferanten nicht. Wer eine Verwechslung behebt, behebt sie nur an einer Stelle. Die Umschrift der Umlaute selbst steht dreimal im Code.
 
 Vorschlag: Eine gemeinsame Zerlegung mit einer Liste der Rechtsformen und einer Umlaut-Umschrift; die Vergleichsregeln darüber dürfen verschieden bleiben.
 
@@ -128,7 +128,8 @@ Aufwand mittel. Risiko mittel: Die Zusammenlegung kann Treffer verändern. Desha
 Beleg: Listen `internal/rules/invoices.go:28`, `internal/metrics/crossfin.go:185`, `internal/services/verbund/customers.go:334`; Zerlegungen `internal/rules/invoices.go:31`, `internal/metrics/crossfin.go:457`, `internal/metrics/vendormatch.go:38`, `internal/services/verbund/customers.go:357`; doppelte Lieferanten `internal/metrics/vatcheck.go:903`; Umlaute `internal/metrics/vendormatch.go:35`, `internal/metrics/itdocs_deploy.go:104`, `internal/metrics/docgraph.go:508`.
 
 ### 10. Große Dateien und Sammeldateien ohne sprechenden Namen (alter Fund 10, offen, erweitert)
-**Dienste, Start.** - **Kachel laden:** 380 Zeilen, 120 Verzweigungen, in der größten Datei der Dienste (991 Zeilen). Für 15 Sonderarten von Kacheln steht je ein eigener Abschnitt hintereinander. Je Sonderart eine kleine Funktion in einer Tabelle löst das auf. Jede neue Sonderart macht die Funktion heute länger. Aufwand mittel, Tests vorhanden.
+**10a Dienste, Start.**
+- **Kachel laden:** 380 Zeilen, 120 Verzweigungen, in der größten Datei der Dienste (991 Zeilen). Für 15 Sonderarten von Kacheln steht je ein eigener Abschnitt hintereinander. Je Sonderart eine kleine Funktion in einer Tabelle löst das auf. Jede neue Sonderart macht die Funktion heute länger. Aufwand mittel, Tests vorhanden.
 - **Anmeldung:** 945 Zeilen mit drei Aufgaben: Anmelden und Sitzungen, Zwei-Faktor-Codes, Zugangsschlüssel für Programme. Trennen in drei Dateien ist reines Verschieben. Aufwand klein.
 - **Programmstart:** 167 Zeilen. Der Kommentar verspricht, dass Datenbank und Sperre beim Ende sauber geschlossen werden; die meisten Fehlerwege beenden das Programm aber sofort und überspringen das. Trennen in „vorbereiten“ und „bedienen“, Fehler nur noch zurückgeben. Aufwand klein, Risiko mittel, für den Start selbst gibt es kaum Tests.
 
@@ -136,7 +137,7 @@ Bleiben kann die Liste der Hintergrundaufgaben (`cmd/andon/jobs.go`).
 
 Beleg: `internal/services/widgetlib/display.go:250`, `internal/services/auth/auth.go:526`, `internal/services/auth/auth.go:797`, `cmd/andon/main.go:51`.
 
-**Datenbankschicht.** Die Datenbankschicht soll nach Themen geteilt sein. Das Paket `misc` („Verschiedenes“) enthält aber Freigaben, Designs, Instanzeinstellungen, das Protokoll und gelernte Modelle. Das Paket `data` („Daten“) enthält Zwischenspeicher, Messwerte, Hinweise, Benachrichtigungen, Linkstatus und Mails, zusammen 18 Tabellen. Am Namen erkennt niemand, wo etwas steht. Drei Hilfsfunktionen („leerer Text wird zu nichts“ und zwei ähnliche) stehen je in vier Paketen wortgleich.
+**10b Datenbankschicht.** Die Datenbankschicht soll nach Themen geteilt sein. Das Paket `misc` („Verschiedenes“) enthält aber Freigaben, Designs, Instanzeinstellungen, das Protokoll und gelernte Modelle. Das Paket `data` („Daten“) enthält Zwischenspeicher, Messwerte, Hinweise, Benachrichtigungen, Linkstatus und Mails, zusammen 18 Tabellen. Am Namen erkennt niemand, wo etwas steht. Drei Hilfsfunktionen („leerer Text wird zu nichts“ und zwei ähnliche) stehen je in vier Paketen wortgleich.
 
 Vorschlag: zuerst die Hilfen einmal nach `db` legen. Danach die Themen herauslösen, beginnend mit den Hinweisen und den Einstellungen; beim zweiten lässt sich Fund 2 gleich mit erledigen.
 
@@ -144,7 +145,7 @@ Aufwand: Hilfen klein, Aufteilung mittel (21 und 23 Dateien binden die Pakete ei
 
 Beleg: `internal/repos/misc/misc.go:1`, `internal/repos/data/data.go:1`; Hilfen `internal/repos/misc/misc.go:420`–`434`, `internal/repos/data/data.go:535`–`549`, `internal/repos/users/users.go:341`–`355`, `internal/repos/auth/auth.go:390`, `:408`, `internal/repos/content/boards.go:513`.
 
-**Oberfläche, Quellen.** Die genannten Nähte bestehen weiter: Das Hauptskript enthält die Wandanzeige und die Mehrwertsteuer-Werkbank, obwohl nur einzelne Seiten sie brauchen, und die Detail-Fenster des Heimlabors stehen zu fünfzehnt in einer Datei. Dazu kommen Dateien, deren Name nicht sagt, was darin ist. GitHub, Strompreise, Wetterwarnungen und der Passwort-Tresor liegen zusammen in `household.go`. `homelabx.go` enthält Speicherprognose, Anmeldungen, Internettempo und Wetterwarnungen. `more.go`, `extra.go` und `integrations.go` sind Restesammlungen. Wer einen Dienst ändert, findet ihn nur über die Suche; die Dateien wachsen, bis die Strukturprüfung bremst, wie bei PR #274.
+**10c Oberfläche, Quellen.** Die genannten Nähte bestehen weiter: Das Hauptskript enthält die Wandanzeige und die Mehrwertsteuer-Werkbank, obwohl nur einzelne Seiten sie brauchen, und die Detail-Fenster des Heimlabors stehen zu fünfzehnt in einer Datei. Dazu kommen Dateien, deren Name nicht sagt, was darin ist. GitHub, Strompreise, Wetterwarnungen und der Passwort-Tresor liegen zusammen in `household.go`. `homelabx.go` enthält Speicherprognose, Anmeldungen, Internettempo und Wetterwarnungen. `more.go`, `extra.go` und `integrations.go` sind Restesammlungen. Wer einen Dienst ändert, findet ihn nur über die Suche; die Dateien wachsen, bis die Strukturprüfung bremst, wie bei PR #274.
 
 Vorschlag: Je Dienst oder Thema eine Datei, jeweils dann, wenn ohnehin daran gearbeitet wird. Werkbank und Wandanzeige in eigene Skripte.
 
@@ -158,13 +159,13 @@ Beleg: `internal/web/static/andon.js:2`, `:1285`, `:2580`, `internal/widgets/det
 Behoben ist keiner der zehn Funde vom 14.11.2026, abgelehnt auch keiner.
 
 - **1 Namen der Instanzeinstellungen:** offen, jetzt Fund 2.
-- **2 Regeln lesen die Systemuhr:** offen, Der Analyselauf gibt jeder Regel seinen Zeitpunkt mit, 14 Aufrufe fragen trotzdem die Uhr des Rechners. Dasselbe tun vier Stellen in den Kennzahlen, die laut `ARCHITECTURE.md` nur rechnen sollen. Für diese Stellen kann ein Test die Zeit nicht festlegen; Fehler an Tages- und Monatsgrenzen fallen so nicht auf. Beleg: `internal/rules/devops.go:235`, `internal/rules/pgbackweb.go:37`, `:57`, `internal/rules/hass.go:80`, `internal/rules/ci.go:47`, `:134`, `:149`, `internal/rules/kimai.go:51`, `internal/rules/heartbeats.go:65`, `internal/rules/travel.go:42`, `internal/rules/cross.go:150`, `internal/rules/fediverse.go:58`, `internal/rules/updates.go:69`, `:103`; Kennzahlen `internal/metrics/info.go:31`, `:91`, `internal/metrics/kimai.go:231`, `internal/metrics/integrations.go:90`.
+- **2 Regeln lesen die Systemuhr:** offen. Der Analyselauf gibt jeder Regel seinen Zeitpunkt mit, 14 Aufrufe fragen trotzdem die Uhr des Rechners. Dasselbe tun vier Stellen in den Kennzahlen, die laut `ARCHITECTURE.md` nur rechnen sollen. Für diese Stellen kann ein Test die Zeit nicht festlegen; Fehler an Tages- und Monatsgrenzen fallen so nicht auf. Beleg: `internal/rules/devops.go:235`, `internal/rules/pgbackweb.go:37`, `:57`, `internal/rules/hass.go:80`, `internal/rules/ci.go:47`, `:134`, `:149`, `internal/rules/kimai.go:51`, `internal/rules/heartbeats.go:65`, `internal/rules/travel.go:42`, `internal/rules/cross.go:150`, `internal/rules/fediverse.go:58`, `internal/rules/updates.go:69`, `:103`; Kennzahlen `internal/metrics/info.go:31`, `:91`, `internal/metrics/kimai.go:231`, `internal/metrics/integrations.go:90`. Vorschlag: den Zeitpunkt des Laufs überall durchreichen. Aufwand klein bis mittel, Risiko gering.
 - **3 Zahl aus einer Einstellung:** offen, jetzt Fund 9.
 - **4 SQL in zwei Diensten:** offen, jetzt Fund 8.
 - **5 Schichtprüfung nur oben:** offen, jetzt Fund 8.
-- **6 Namen der Messreihen:** offen. Beleg: `internal/metrics/history.go:162`, `:215`, `:255`; gelesen in `internal/widgets/detail_homelab.go:495`, `:931`, `internal/widgets/detail_money.go:48`, `:472`, `internal/widgets/detail_net.go:188`, `:231`, `internal/widgets/catalog_net.go:269`, `internal/metrics/homelabx.go:189`.
+- **6 Namen der Messreihen:** offen. Wer einen Namen nur beim Schreiben ändert, bekommt still eine leere Kurve. Vorschlag: jeden Namen einmal festlegen. Aufwand klein, Risiko gering. Beleg: `internal/metrics/history.go:162`, `:215`, `:255`; gelesen in `internal/widgets/detail_homelab.go:495`, `:931`, `internal/widgets/detail_money.go:48`, `:472`, `internal/widgets/detail_net.go:188`, `:231`, `internal/widgets/catalog_net.go:269`, `internal/metrics/homelabx.go:189`.
 - **7 Form der Werte in Hinweisen:** offen, jetzt Fund 9.
-- **8 „Zertifikat prüfen“ in vier Formen:** offen. Neu gesehen: Adresse, Zugang und Zertifikatsangabe werden in den Diensten an 25 Stellen einzeln zusammengesetzt. Beleg: der vollständige Weg `internal/services/svcdata/svcdata.go:551`; der andere in `internal/services/vendors/vendors.go:189`, `internal/services/verbund/customers.go:567`, `internal/services/sites/write.go:31`, `internal/services/receipts/receipts.go:302`; Zertifikat `internal/drivers/services/services.go:91`, `:107`, `internal/drivers/services/keyed.go:83`, `internal/drivers/services/backups.go:63`, `internal/outbound/target.go:7`.
+- **8 „Zertifikat prüfen“ in vier Formen:** offen. Neu gesehen: Adresse, Zugang und Zertifikatsangabe werden in den Diensten an 25 Stellen einzeln zusammengesetzt. Vorschlag: eine Funktion, die aus der Verbindung alle drei Angaben liefert. Aufwand mittel, Risiko mittel, weil jeder Dienst darüber läuft. Beleg: der vollständige Weg `internal/services/svcdata/svcdata.go:551`; der andere in `internal/services/vendors/vendors.go:189`, `internal/services/verbund/customers.go:567`, `internal/services/sites/write.go:31`, `internal/services/receipts/receipts.go:302`; Zertifikat `internal/drivers/services/services.go:91`, `:107`, `internal/drivers/services/keyed.go:83`, `internal/drivers/services/backups.go:63`, `internal/outbound/target.go:7`.
 - **9 Ladeablauf der Werkbänke:** offen, jetzt Fund 7.
 - **10 Bestandsliste:** offen, jetzt Fund 10.
 
