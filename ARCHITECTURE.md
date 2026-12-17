@@ -90,18 +90,20 @@ All under `internal/` unless the path starts elsewhere.
 ## Known deviations
 
 - The names of the stored instance settings stand twice, partly as plain text
-  (`AUDIT.md`, finding 1).
-- Twelve rules read the system clock (`AUDIT.md`, finding 2).
-- Tiles read a number from a setting in four ways (`AUDIT.md`, finding 3).
+  (`AUDIT.md`, finding 2).
+- Rules read the system clock in 14 places, key figures in four (`AUDIT.md`, open since
+  the first audit).
+- Tiles read a number from a setting in five ways (`AUDIT.md`, finding 9).
 - Two services write SQL themselves: renaming a team, changing a share's right
-  (`AUDIT.md`, finding 4).
+  (`AUDIT.md`, finding 8).
 - The layer test covers only `web`, `services`, `widgets`, `metrics` and `rules`;
-  `outbound` uses types of `metrics` (`AUDIT.md`, finding 5).
+  `outbound` uses types of `metrics` (`AUDIT.md`, finding 8).
 - The names of the series in the history stand as free text where they are written
-  and where they are read (`AUDIT.md`, finding 6).
-- The shape of values in hints is built in five places (`AUDIT.md`, finding 7).
-- "Check the certificate" has four forms in the drivers (`AUDIT.md`, finding 8).
-- Twelve workbenches copied the same loading flow (`AUDIT.md`, finding 9).
+  and where they are read (`AUDIT.md`, open since the first audit).
+- The shape of values in hints is built in five places (`AUDIT.md`, finding 9).
+- "Check the certificate" has four forms in the drivers (`AUDIT.md`, open since the first
+  audit).
+- The workbenches copied the same loading, writing and page flow (`AUDIT.md`, finding 7).
 - Some routes check the admin right themselves (settings page, own CSS, the hint
-  at the connection test); behind the settings page the service checks nothing
+  at the connection test); behind the settings page the service checks the right only when writing
   (not in `AUDIT.md`).
