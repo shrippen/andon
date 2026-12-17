@@ -4,6 +4,7 @@
   "ready": "http://127.0.0.1:{port}/login",
   "base": "http://127.0.0.1:{port}",
   "timeout": 400,
+  "today": "real",
   "viewport": [
     1440,
     960
@@ -94,53 +95,45 @@
       "settle": 3000
     },
     {
-      "name": "release-0.8.0-benches",
-      "url": "/benches",
-      "settle": 1500
-    },
-    {
-      "name": "release-0.8.0-vat",
-      "url": "/vat?span={month}",
+      "name": "release-0.9.0-vat",
+      "url": "/vat?span={year}-{month}",
       "actions": [
         {
-          "wait": ".bench-entry[data-case='demo-b-studio']"
+          "wait": ".bench-entry[data-case='demo-b-scan']"
         },
         {
-          "click": ".bench-entry[data-case='demo-b-studio']"
+          "click": ".bench-entry[data-case='demo-b-scan']"
         },
         {
           "eval": "document.querySelector('#cases').scrollIntoView()"
         },
         {
-          "sleep": 600
+          "sleep": 2500
         }
       ],
       "settle": 1500
     },
     {
-      "name": "release-0.8.0-vat-one",
-      "url": "/vat?span={month}",
+      "name": "release-0.9.0-jidoka",
+      "url": "/boards/1",
       "actions": [
         {
-          "wait": ".bench-entry[data-case='demo-b-studio']"
+          "wait": "[data-details='/details/34']"
         },
         {
-          "click": ".bench-entry[data-case='demo-b-studio']"
+          "sleep": 2000
         },
         {
-          "click": "[data-desk='demo-b-studio'] [hx-post='/vat/review']"
+          "click": "[data-details='/details/34']"
         },
         {
-          "wait": "#one-demo-b-studio .card"
+          "wait": "dialog[open]"
         },
         {
-          "eval": "document.querySelector('#case-demo-b-studio .btn-row').scrollIntoView({block: 'center'})"
-        },
-        {
-          "sleep": 600
+          "sleep": 1500
         }
       ],
-      "settle": 1500
+      "settle": 2500
     }
   ],
   "page": {

@@ -3,6 +3,86 @@
 The release notes of Andon, newest first. Each section is the text of the release on Gitea and of
 its entry in `#changes` on the landing page (`docs/index.html`).
 
+## [0.9.0] — 2026-12-17
+
+### English
+
+This release corrects figures of the VAT return: with taxation by payments 0.8.0 put Kz 21 in the wrong month, and it counted foreign VAT as input VAT. The VAT check itself is rebuilt around the bank list, with the receipt beside the fields, and Andon now learns from your bookings and suggests what no fixed rule knows.
+
+#### New
+- VAT check rebuilt: the list counts what is done, open, unsorted and private, and every entry says why it is still open. A table sets bank, receipt and suggestion beside what goes into the expense; a click takes a value over.
+- The receipt stands beside the fields, with amount, date and number marked in the document (a scan without a text layer stays unmarked). A frame shows up to 30 pages, the rest opens in a new tab.
+- A business share and a private note can be set on an expense. Its date is now the receipt's, the bank day is the day it was paid.
+- Learned suggestions: from your data and decisions Andon learns vendor, category, tax, EÜR line, share and note of a booking, private or business, Sure categories, Kimai project and activity for gaps in the week, the class of a ride, and which mails are invoices. It only suggests; nothing is filled in until you click. The models stay on your instance; Settings → Instance → Learning turns them off, trains or resets them.
+- "Not an invoice" hides a mail from the list of invoice mails, with undo.
+- Jidoka, the runner for scheduled scripts, as a service: its jobs appear beside Healthchecks in the heartbeats tile, with their run history in the dialog, and hints name failed jobs, job files that did not load and channels that cannot send.
+- A hint when someone else opens a pull request in one of your Gitea or GitHub repositories; until now only requested reviews and your own pull requests gave one. Update bots are left out, the list of ignored authors is yours to change. GitHub needs a token and the owner option.
+
+#### Improved
+- "Check before filing" under the ELSTER figures names bookings Andon cannot place instead of guessing or dropping them: a tax rate without a Kennzahl, 0 % at home or without a country, foreign VAT, a vendor without a country, a bank amount booked as net, a refunded payment.
+- Pages answer faster, most of all the VAT check, billing, the year, connections and the settings: in the demo the server needs 29 instead of 97 ms for billing and 28 and 60 instead of 83 and 98 ms for two boards (before and after the change, ±20 %).
+
+#### Fixed
+- VAT return, Kz 21 (services to EU businesses): with taxation by payments it followed the payment and so stood in a later month. It now follows the invoice date, like the recapitulative statement (§ 18b UStG).
+- VAT return, Kz 66 and the amount due: VAT of another country counted as input VAT. It is left out now if the vendor has a country in Invoice Ninja and the rate is not 19 or 7 %. Foreign VAT of a vendor without a country still counts and is not listed, so enter the country.
+- VAT return, Kz 45: invoices with 0 % at home or to a customer without a country were counted there. They are listed for you to check instead.
+- The VAT check often picked the wrong vendor: a short name such as "OBI GmbH" matched every booking of a GmbH, "Deutsche Post" every "Deutsche …". The brand decides now.
+- A receipt picked from the search was dropped without a word when the expense was written; the link in Paperless was missing.
+- The EÜR field looked chosen on the bundle's categories page, but the VAT check, the EÜR lines and the export did not use it until it was saved.
+- Mail connection with a personal login per user: invoice data read by AI from one user's mail (vendor, number, due date, amount) also showed at another user's mail with the same number, and a mail sent to Paperless vanished from the other user's list. New entries are kept per user. Entries from before the update still match by number, for every user of that connection.
+- Sign-in through an OIDC provider: the library that reads its tokens is updated, as a crafted answer could exhaust the server (GO-2026-6810).
+- Scrutiny 0.10 and later: failed disks show their reason again.
+
+#### Note
+- Check your filed VAT returns: a period you marked as filed shows "correction due" when one of its figures changes, but the page lists only the five latest periods, the current one included. Open older ones by address (/vat?span=2026-07, by quarter /vat?span=2026-Q2), and compare periods you did not mark with what you filed. Andon files nothing itself; whether a correction is needed is for you or your tax adviser to decide.
+- Migrations 0028 and 0029 run at start; back up before the update, because going back to 0.8.0 needs that backup.
+- Sign-in through an OIDC provider fails if the provider publishes an RSA key of more than 4096 bits, even beside smaller ones; the updated library rejects such keys. Providers that sign with HS256 are not affected.
+- VAT check: the public note of a new expense no longer takes the booking text by itself; left empty, it counts as missing.
+
+![The VAT check: the bank list, the fields of one debit and its receipt (demo data)](https://shrippen.github.io/andon/shots/release-0.9.0-vat-en.webp)
+
+![Jidoka's jobs and the Healthchecks checks in one heartbeats dialog (demo data)](https://shrippen.github.io/andon/shots/release-0.9.0-jidoka-en.webp)
+
+### Deutsch
+
+Diese Version berichtigt Kennzahlen der Umsatzsteuer-Voranmeldung: 0.8.0 setzte Kz 21 bei Ist-Versteuerung in den falschen Monat und zählte ausländische Umsatzsteuer als Vorsteuer. Der USt-Abgleich selbst ist um die Bankliste neu gebaut, mit dem Beleg neben den Feldern, und Andon lernt jetzt aus deinen Buchungen und schlägt vor, was keine feste Regel weiß.
+
+#### Neu
+- USt-Abgleich neu gebaut: Die Liste zählt, was fertig, offen, unsortiert und privat ist, und jeder Eintrag sagt, warum er noch offen ist. Eine Tabelle stellt Bank, Beleg und Vorschlag neben das, was in die Ausgabe kommt; ein Klick übernimmt einen Wert.
+- Der Beleg steht neben den Feldern, Betrag, Datum und Nummer sind im Dokument markiert (ein Scan ohne Textebene bleibt ohne Markierung). Der Rahmen zeigt bis zu 30 Seiten, der Rest öffnet sich im neuen Tab.
+- Betrieblicher Anteil und private Notiz lassen sich an einer Ausgabe setzen. Ihr Datum ist jetzt das des Belegs, der Banktag ist der Tag der Zahlung.
+- Gelernte Vorschläge: Aus deinen Daten und Entscheidungen lernt Andon Lieferant, Kategorie, Steuer, EÜR-Zeile, Anteil und Notiz einer Buchung, privat oder geschäftlich, Sure-Kategorien, Kimai-Projekt und -Tätigkeit für Lücken der Woche, die Art einer Fahrt und welche Mails Rechnungen sind. Es bleibt beim Vorschlag; gefüllt wird erst, wenn du klickst. Die Modelle bleiben auf deiner Instanz; Einstellungen → Instanz → Lernmodell schaltet sie ab, trainiert sie oder setzt sie zurück.
+- „Keine Rechnung“ blendet eine Mail aus der Liste der Rechnungsmails aus, mit Rückgängig.
+- Jidoka, der Dienst für Skripte nach Zeitplan, als neue Verbindung: Seine Jobs stehen neben Healthchecks in der Kachel der Herzschläge, mit ihrem Verlauf im Dialog, und Hinweise nennen gescheiterte Jobs, nicht geladene Jobdateien und Kanäle, die nicht senden können.
+- Ein Hinweis, wenn jemand anders in einem deiner Repositories auf Gitea oder GitHub einen Pull Request öffnet; bisher gab es ihn nur bei angefragten Reviews und eigenen Pull Requests. Update-Bots sind ausgenommen, die Liste der ausgenommenen Autoren lässt sich ändern. GitHub braucht dafür ein Token und die Option „owner“.
+
+#### Verbessert
+- „Vor dem Melden prüfen“ unter den ELSTER-Kennzahlen nennt Buchungen, die Andon nicht einordnen kann, statt zu raten oder sie wegzulassen: ein Steuersatz ohne Kennzahl, 0 % im Inland oder ohne Land, ausländische Umsatzsteuer, ein Lieferant ohne Land, ein als Netto gebuchter Bankbetrag, eine erstattete Zahlung.
+- Seiten antworten schneller, vor allem USt-Abgleich, Abrechnung, Jahr, Verbindungen und Einstellungen: In der Demo braucht der Server für die Abrechnung 29 statt 97 ms und für zwei Boards 28 und 60 statt 83 und 98 ms (vor und nach der Änderung, ±20 %).
+
+#### Behoben
+- Voranmeldung, Kz 21 (Leistungen an Unternehmen in der EU): Bei Ist-Versteuerung zählte sie nach der Zahlung und stand so in einem späteren Monat. Sie zählt jetzt nach dem Rechnungsdatum, wie die Zusammenfassende Meldung (§ 18b UStG).
+- Voranmeldung, Kz 66 und Zahllast: Umsatzsteuer eines anderen Landes zählte als Vorsteuer. Sie bleibt jetzt außen vor, wenn beim Lieferanten in Invoice Ninja das Land steht und der Satz nicht 19 oder 7 % ist. Ausländische Steuer eines Lieferanten ohne Land zählt weiter und steht nicht in der Liste; trag das Land also ein.
+- Voranmeldung, Kz 45: Rechnungen mit 0 % im Inland oder an Kunden ohne Land wurden dort gezählt. Sie stehen jetzt zum Prüfen in der Liste.
+- Der USt-Abgleich nahm oft den falschen Lieferanten: Ein kurzer Name wie „OBI GmbH“ passte auf jede Buchung einer GmbH, „Deutsche Post“ auf jedes „Deutsche …“. Jetzt entscheidet die Marke.
+- Ein in der Suche gewählter Beleg fiel beim Schreiben der Ausgabe ohne Hinweis weg; die Verknüpfung in Paperless fehlte.
+- Das EÜR-Feld sah auf der Kategorien-Seite des Verbunds gewählt aus, USt-Abgleich, EÜR-Zeilen und Export nutzten es aber erst nach dem Speichern.
+- Mail-Verbindung mit eigenem Login je Benutzer: Rechnungsdaten, die die KI aus der Mail eines Benutzers gelesen hatte (Lieferant, Nummer, Fälligkeit, Betrag), standen auch an der Mail eines anderen mit derselben Nummer, und eine an Paperless gesendete Mail verschwand aus dessen Liste. Neue Einträge gelten je Benutzer. Einträge von vor dem Update passen weiter nach der Nummer, für jeden Benutzer dieser Verbindung.
+- Anmeldung über einen OIDC-Anbieter: Die Bibliothek, die dessen Tokens liest, ist aktualisiert, weil eine präparierte Antwort den Server auslasten konnte (GO-2026-6810).
+- Scrutiny ab 0.10: Ausgefallene Festplatten nennen wieder ihren Grund.
+
+#### Hinweis
+- Prüfe deine abgegebenen Voranmeldungen: Ein als gemeldet gemerkter Zeitraum zeigt „Korrektur fällig“, wenn sich eine seiner Kennzahlen ändert, die Seite listet aber nur die fünf neuesten Zeiträume, den laufenden mitgezählt. Ältere öffnest du über die Adresse (/vat?span=2026-07, bei Quartalen /vat?span=2026-Q2), und nicht gemerkte vergleichst du mit dem, was du gemeldet hast. Andon meldet nichts selbst; ob eine Berichtigung nötig ist, entscheidest du oder deine Steuerberatung.
+- Die Migrationen 0028 und 0029 laufen beim Start; sichere vor dem Update, denn der Weg zurück zu 0.8.0 braucht diese Sicherung.
+- Die Anmeldung über einen OIDC-Anbieter scheitert, wenn der Anbieter einen RSA-Schlüssel mit mehr als 4096 Bit veröffentlicht, auch neben kleineren; die aktualisierte Bibliothek lehnt solche Schlüssel ab. Anbieter, die mit HS256 signieren, betrifft das nicht.
+- USt-Abgleich: Die öffentliche Notiz einer neuen Ausgabe übernimmt den Buchungstext nicht mehr von selbst; bleibt sie leer, gilt sie als fehlend.
+
+![Der USt-Abgleich: die Bankliste, die Felder einer Abbuchung und ihr Beleg (Demodaten)](https://shrippen.github.io/andon/shots/release-0.9.0-vat-de.webp)
+
+![Jidokas Jobs und die Checks von Healthchecks in einem Dialog der Herzschläge (Demodaten)](https://shrippen.github.io/andon/shots/release-0.9.0-jidoka-de.webp)
+
+All changes / Alle Änderungen: https://github.com/shrippen/andon/compare/v0.8.0...v0.9.0 · Changelog: https://shrippen.github.io/andon/#v0.9.0
+
 ## [0.8.0] — 2026-11-03
 
 ### English
