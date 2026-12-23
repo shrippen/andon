@@ -9,7 +9,7 @@ Dauerhafte Entscheidungen und ihre Gründe. Pläne und Stand: Issues auf Gitea. 
 | Eigene App statt Dashy, Homepage, Glance | Hinweise, Mehrbenutzerbetrieb mit Rechten je Kachel und Editor je Bereich tragen die Startseiten-Tools nicht |
 | Benutzerzahl | 1–10: SQLite im WAL-Modus, kein PostgreSQL |
 | Quelle der Wahrheit | die Datenbank; YAML nur für Import, Export und Erstbefüllung (`seed.yml`) |
-| Schreiben in Dienste | nur auf Auftrag des Nutzers; Werkbänke schreiben nach Prüfen und OK gegen frische Daten; kein Löschen über Systeme hinweg |
+| Schreiben in Dienste | nur auf Auftrag des Nutzers; Werkbänke schreiben nach Prüfen und OK gegen frische Daten; der Orte-Abgleich löscht nie über Systeme hinweg. Ausnahme Homelable: Der Job zeichnet die abgeleitete Ansicht selbst nach und löscht dort, was nicht mehr in der Doku steht |
 | Nicht-Ziele | kein Ersatz der Fach-UIs, keine Mandanten auf Instanzebene, keine Theme-Galerie, keine Steuerberatung (Hinweise mit einstellbaren Werten) |
 | Steuerstatus | freiberuflich, umsatzsteuerpflichtig: keine Kleinunternehmerregel, keine Gewerbesteuer |
 | Versionen | unterstützt wird die aktuelle Version eines Dienstes (Kimai 2, Invoice Ninja v5 self-hosted); Kimai-Abwesenheiten über das Holiday-Bundle |
@@ -20,7 +20,7 @@ Dauerhafte Entscheidungen und ihre Gründe. Pläne und Stand: Issues auf Gitea. 
 
 - Eigene Anmeldung; der Reverse Proxy macht nur TLS, keine Header-Anmeldung.
 - Das erste Konto braucht den Einrichtungscode aus dem Log.
-- authentik (OIDC, Redirect `BASE_URL/auth/oidc/callback`) ist ein zusätzlicher Weg; lokale Konten bleiben als Notzugang (`/login?local`). Gruppen bestimmen nur beim Anlegen Rolle und Teams, spätere Anmeldungen überschreiben nichts.
+- authentik (OIDC, Redirect `BASE_URL/auth/oidc/callback`) ist ein zusätzlicher Weg; im Modus „nur authentik“ melden sich lokal unter `/login` nur Konten an, die als Notzugang markiert sind. Ohne markiertes Konto sperrt ein Ausfall von authentik aus. Gruppen bestimmen nur beim Anlegen Rolle und Teams, spätere Anmeldungen überschreiben nichts.
 - Instanz-Admins sehen keine persönlichen Bereiche anderer, es gibt kein „Anmelden als“.
 
 ## Daten
@@ -42,7 +42,8 @@ Dauerhafte Entscheidungen und ihre Gründe. Pläne und Stand: Issues auf Gitea. 
 - ELSTER/ERiC für die Zusammenfassende Meldung; Auslagen vom Privatkonto.
 - Direkte SMA-Treiber und Sunny Portal (`research/sunny-portal.md`).
 - Dashy-Funktionen (25.09.2026): Overlay, Arbeitsbereich- und Minimal-Ansicht, Unterseiten per URL, Bangs, Suchmaschinen-Liste, URL direkt öffnen, Ausblenden-aber-findbar, Suchziel, Prüfintervall je Link, Öffnen-Ziele beim Import melden.
-- Ausbau (25.09.2026): Hell/dunkel nach Uhrzeit, öffentliche Statusseite, Fragen an die eigenen Daten (später als experimentelles „Frag Andon“, nur lesend), Prometheus-Metriken von Andon.
+- Ausbau (25.09.2026): Hell/dunkel nach Uhrzeit, öffentliche Statusseite, Fragen an die eigenen Daten (später als experimentelles „Frag Andon“, nur lesend), Prometheus-Metriken von Andon, Frigate.
+- `system.version_drift` (die Versionstabelle kennt eine Version je Dienst und Bereich, nicht je Host), „Wichtigster Hinweis groß“ (deckt die Wandampel ab), Seite „Seit gestern“ (deckt die Begrüßung ab).
 
 ## Schnittstelle zu Hansei
 
