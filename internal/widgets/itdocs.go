@@ -3,7 +3,7 @@ package widgets
 // ── docs_coverage ──
 //
 // How much of the compose stacks the IT docs cover, per host, and the
-// stacks still without a note (Phase 15, rules docs.*). With a Komodo in
+// stacks still without a note (rules docs.*). With a Komodo in
 // the space also what it does not run, or runs outside the repos.
 
 import (

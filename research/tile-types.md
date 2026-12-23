@@ -1,6 +1,6 @@
 # Recherche: Kacheltypen (07.10.2026)
 
-Abgleich der rund 95 Andon-Kacheltypen mit [Dashy](https://github.com/Lissy93/dashy/blob/master/docs/widgets.md), [Homepage](https://gethomepage.dev/widgets/), [Glance](https://github.com/glanceapp/glance/blob/main/docs/configuration.md) und [Homarr](https://homarr.dev/docs/category/widgets); daraus Vorschläge für Kacheln, Verbindungen, Analysen und Queranalysen. Nichts davon ist begonnen.
+Abgleich der rund 95 Andon-Kacheltypen mit [Dashy](https://github.com/Lissy93/dashy/blob/master/docs/widgets.md), [Homepage](https://gethomepage.dev/widgets/), [Glance](https://github.com/glanceapp/glance/blob/main/docs/configuration.md) und [Homarr](https://homarr.dev/docs/category/widgets); daraus Vorschläge für Kacheln, Verbindungen, Analysen und Queranalysen. Großteils umgesetzt; nicht Übernommenes: #284.
 
 ## 1. Dashy: was in Andon fehlt
 
@@ -65,10 +65,10 @@ Proxmox Backup Server, NUT, Healthchecks/Gatus, Wakapi (selbst gehostetes WakaTi
 |---|---|---|---|
 | `cross.vm_unbacked` | Proxmox × PBS | VM ohne Sicherung | Lücke, die keine der beiden Oberflächen zeigt |
 | `cross.code_unbooked` | Wakapi × Kimai | an einem Projekt programmiert, nichts gebucht | Freelance: verlorene Stunden, analog zu `calendar.unbooked` |
-| `cross.image_cve` | Compose-Stacks (Gitea) × CVE-Scanner | laufendes Image mit kritischer Lücke, mit Host und Stack | nutzt den Doku-Abgleich aus Phase 15 |
+| `cross.image_cve` | Compose-Stacks (Gitea) × CVE-Scanner | laufendes Image mit kritischer Lücke, mit Host und Stack | nutzt den Doku-Abgleich für die IT-Doku |
 | `cross.route_dead` | Traefik/Caddy/Pangolin × Docker/Komodo | öffentliche Route auf einen gestoppten oder fehlenden Container | ergänzt `exposure` |
 | `cross.heartbeat_backup` | Healthchecks × Borg | Borg-Job meldet Erfolg, aber Herzschlag fehlt (oder umgekehrt) | zweite Quelle für Sicherungen |
-| `cross.service_due` | Dawarich-Fahrten × LubeLogger | Wartung nach gefahrenen km fällig | Fahrten sind schon klassifiziert (Phase 17) |
+| `cross.service_due` | Dawarich-Fahrten × LubeLogger | Wartung nach gefahrenen km fällig | Fahrten sind schon klassifiziert (`metrics/rides.go`) |
 | `cross.ups_load` | NUT × Home Assistant/Tibber | Restlaufzeit reicht nicht mehr für das geordnete Herunterfahren | Last wächst unbemerkt |
 | `cross.charge_business` | EVCC × Fahrten | Ladekosten nach beruflichem km-Anteil | Steuer, ergänzt `geo.travel_costs` |
 

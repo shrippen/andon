@@ -181,7 +181,7 @@ type KStack struct {
 	Updates      []string          // services with a newer image
 	Server, Repo string            // server name, linked repo "alex/docker-compose-regis"; "" if none
 	Branch       string            // the branch the stack is deployed from, "" none
-	Images       map[string]string // service → image it runs (IT docs, Phase 15)
+	Images       map[string]string // service → image it runs (IT docs)
 }
 
 // KDeployed is one deploy of a stack: when, which commit, by whom.

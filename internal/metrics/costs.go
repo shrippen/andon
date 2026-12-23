@@ -1,6 +1,6 @@
 package metrics
 
-// Cost and use of the homelab (phase 13):
+// Cost and use of the homelab:
 //
 //	HomelabSettings    the space's "homelab" settings
 //	PowerWatts         current power draw from a Home Assistant sensor

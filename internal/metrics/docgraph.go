@@ -1,6 +1,6 @@
 package metrics
 
-// The IT docs as a graph (Phase 15), drawn by Homelable. Obsidian stays
+// The IT docs as a graph, drawn by Homelable. Obsidian stays
 // the only source; the graph is derived from the vault's frontmatter and
 // the compose stacks:
 //

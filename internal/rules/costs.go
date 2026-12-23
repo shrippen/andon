@@ -1,6 +1,6 @@
 package rules
 
-// Cost rules of the homelab (phase 13):
+// Cost rules of the homelab:
 //
 //	system.unused_service   running stack, guest or app nobody used for months
 //	energy.shift_jobs       backups run in expensive hours; cheapest hour named

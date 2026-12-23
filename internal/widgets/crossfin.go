@@ -1,6 +1,6 @@
 package widgets
 
-// Table kinds that combine services (phase 13): the widget's own
+// Table kinds that combine services: the widget's own
 // connection plus peers of the same space.
 //
 //	full_rates        Invoice Ninja + Kimai (+ Dawarich travel)

@@ -1,6 +1,6 @@
 package metrics
 
-// Compose repos against Komodo (Phase 15): a stack in a repo that Komodo
+// Compose repos against Komodo: a stack in a repo that Komodo
 // does not run, and a stack Komodo runs that no repo holds.
 //
 //	compose  regis/immich  regis/kometa            Komodo  immich   (repo …/docker-compose-regis)

@@ -1,6 +1,6 @@
 # Andon: QA-Journeys
 
-Feste User Journeys für explorative QA-Sitzungen: Wer etwas an Andon prüft, spielt diese Abläufe im Browser durch und notiert Reibung, Unlogisches und Fehler. Erste Runde 07.10.2026 (fünf Durchläufe parallel); Funde und Stand in [`ROADMAP.md`](ROADMAP.md), Abschnitt „QA-Runde 07.10.2026“.
+Feste User Journeys für explorative QA-Sitzungen: Wer etwas an Andon prüft, spielt diese Abläufe im Browser durch und notiert Reibung, Unlogisches und Fehler. Erste Runde 07.10.2026 (fünf Durchläufe parallel); Funde und Stand je Runde in Issues auf Gitea.
 
 ## Ablauf einer Sitzung
 

@@ -1,6 +1,6 @@
 # Andon: Konzepte
 
-Was Andon kennt und wofür es das verwendet. Begriffe zu Fähigkeiten und Verbünden im Detail: [`CAPABILITIES.md`](CAPABILITIES.md); Plan und Entscheidungen: [`ROADMAP.md`](ROADMAP.md).
+Was Andon kennt und wofür es das verwendet. Begriffe zu Fähigkeiten und Verbünden im Detail: [`CAPABILITIES.md`](CAPABILITIES.md); Entscheidungen: [`ENTSCHEIDUNGEN.md`](ENTSCHEIDUNGEN.md), Pläne: Issues auf Gitea.
 
 ```
             Benutzer ── Team

@@ -12,7 +12,7 @@ func init() {
 	registerDocs()
 }
 
-// IT docs against compose stacks (Phase 15): the findings are the list
+// IT docs against compose stacks: the findings are the list
 // of notes to write or fix; Hansei picks them up.
 func registerDocs() {
 	// One hint per host: the stacks no active note links.

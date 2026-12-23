@@ -1,6 +1,6 @@
 package widgets
 
-// The data tiles of the catalog (ROADMAP 9.2) on one service each:
+// The data tiles of the catalog on one service each:
 //
 //	kimai_week      hours per weekday against a daily target
 //	kimai_split     this week's hours per day, stacked by customer

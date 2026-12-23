@@ -1,6 +1,6 @@
 package widgets
 
-// Homelab widgets across services (phase 13):
+// Homelab widgets across services:
 //
 //	update_window     pending updates against backup age, streams, timers,
 //	                  appointments and the power price

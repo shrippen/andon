@@ -1,6 +1,6 @@
 package metrics
 
-// Homelab analyses across services and over time (phase 13):
+// Homelab analyses across services and over time:
 //
 //	StorageForecasts   used-share series → days until full
 //	LastBackup         newest successful backup of any tool
