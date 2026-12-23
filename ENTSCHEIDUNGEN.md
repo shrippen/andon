@@ -25,8 +25,8 @@ Dauerhafte Entscheidungen und ihre Gründe. Pläne und Stand: Issues auf Gitea. 
 
 ## Daten
 
-- Andon sammelt keine Rohdaten (07.10.2026). Verlauf liefern die Dienste oder ein Sammler (Home Assistant, InfluxDB, Prometheus); Andon speichert nur Auswertungen (ein Wert je Kennzahl und Tag in `samples`). Ausnahmen, weil die Quelle keinen Verlauf hat: kürzeste USV-Laufzeit je Tag (`Readings.Low`), Läufe der Uptime-Kuma-Monitore (`Readings.Count`). Neue Ausnahmen nur mit Begründung.
-- Dawarich: nur Aggregate, keine Rohpunkte; außerhalb persönlicher Bereiche nur als Vorlage, fest nur nach Freigabe durch den Instanz-Admin. Standortdaten gehen nie an eine KI.
+- Andon sammelt keine Rohdaten (07.10.2026). Verlauf liefern die Dienste oder ein Sammler (Home Assistant, InfluxDB, Prometheus); Andon speichert nur Auswertungen (ein Wert je Kennzahl und Tag in `samples`). Ausnahmen, weil die Quelle keinen oder nur einen kurzen Verlauf hat: kürzeste USV-Laufzeit je Tag (`Readings.Low`) und Tagessummen je Lauf (`Readings.Count`) für Uptime-Kuma-Monitore, Tailscale-Geräte, Last aus Glances, ruhige Stunden und Stromverbrauch. Neue Ausnahmen nur mit Begründung.
+- Dawarich: gespeichert werden nur Aggregate; Rohpunkte liest Andon nur für die Karte. Außerhalb persönlicher Bereiche nur als Vorlage, fest nur nach Freigabe durch den Instanz-Admin. Hinweise `geo.*` gehen nie an eine KI; andere: #286.
 - PV über Home Assistant (07.10.2026): kein SMA-Wissen in Andon.
 
 ## Oberfläche
