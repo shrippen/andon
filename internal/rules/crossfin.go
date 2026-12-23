@@ -1,6 +1,6 @@
 package rules
 
-// Freelance rules across services (phase 13):
+// Freelance rules across services:
 //
 //	in.rate_below             full-cost rate far below the billed rate (Kimai, Ninja, Dawarich)
 //	bank.subscription_unused  recurring payment, no use for months (bank, Paperless, authentik, tiles)

@@ -1,6 +1,6 @@
 package metrics
 
-// IT docs against compose stacks (Phase 15). A note documents a stack
+// IT docs against compose stacks. A note documents a stack
 // when its Compose field links the stack's compose file or directory:
 //
 //	note Immich   Compose: …/docker-compose-regis/src/branch/main/immich/compose.yaml

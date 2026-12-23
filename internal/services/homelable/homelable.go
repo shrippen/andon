@@ -1,4 +1,4 @@
-// Package homelable draws the IT docs into Homelable (Phase 15): after
+// Package homelable draws the IT docs into Homelable: after
 // every analysis run and on demand from the connection's record.
 //
 //	Gitea of the same Verbund ─► stacks + vault notes ─► metrics.BuildDocGraph

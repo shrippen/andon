@@ -2,7 +2,7 @@ package sources
 
 // Compose stacks from Gitea: each repo docker-compose-<host> holds one
 // directory per stack with its compose file. They are the reference the
-// IT docs are checked against (Phase 15).
+// IT docs are checked against.
 //
 //	repos/search?q=docker-compose-  ─► docker-compose-regis, …-ploetze
 //	git/trees/<branch>?recursive    ─► immich/compose.yaml (blob sha)

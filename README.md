@@ -11,7 +11,7 @@ Self-hosted, multi-user dashboard for an IT landscape and a freelance business. 
 - One Docker container, SQLite in `/data`, pure Go (no cgo — runs on a Raspberry Pi without a C toolchain)
 - Database file, WAL and backups encrypted (Adiantum); the key comes from `MASTER_KEY` through Argon2id with a salt per install (`andon.db.salt`). A guessable `MASTER_KEY` is refused. Older databases move to this key at first start
 
-Landing page: <https://shrippen.github.io/andon/>. Plan and decisions: [ROADMAP.md](ROADMAP.md) (German). Working rules: [agent.md](agent.md).
+Landing page: <https://shrippen.github.io/andon/>. Decisions: [ENTSCHEIDUNGEN.md](ENTSCHEIDUNGEN.md) (German); plans are issues on Gitea. Working rules: [agent.md](agent.md).
 
 ## Run
 

@@ -1,8 +1,8 @@
 # Recherche: SMA Sunny Portal (07.10.2026)
 
-Wie Andon PV-Anlagen von SMA auswertet. Nur Plan, nichts begonnen.
+Wie Andon PV-Anlagen von SMA auswertet. Umgesetzt über Home Assistant (`metrics/solar.go`, Regeln `solar.*`); offene Fragen: #282.
 
-**Entscheidung (07.10.2026):** über Home Assistant. HA sammelt (Langzeitstatistik), Andon wertet aus und speichert nur Auswertungen (ROADMAP §13, „Datenhaltung“).
+**Entscheidung (07.10.2026):** über Home Assistant. HA sammelt (Langzeitstatistik), Andon wertet aus und speichert nur Auswertungen ([`ENTSCHEIDUNGEN.md`](../ENTSCHEIDUNGEN.md), „Daten“).
 
 ```
 SMA-Geräte ──(lokal: Webconnect / ennexOS / Speedwire)──► Home Assistant
@@ -90,12 +90,6 @@ drivers/    services/hasswsapi.go: WebSocket-Client (auth, id-Zähler, ein Befeh
 - Rohdaten sammeln oder nachladen.
 - Schreiben (Einspeiselimit, Parameter).
 - Sunny Portal (Cloud): offizielle API B2B und kostenpflichtig, Weboberfläche inoffiziell.
-
-## 7. Offene Fragen
-
-1. Welche SMA-Geräte laufen (ennexOS oder Webconnect, Speicher, Home Manager 2)? Bestimmt H1 oder H2.
-2. Ist das HA-Energie-Dashboard eingerichtet? Sonst Statistik-IDs an der Verbindung wählen.
-3. Prognose in HA vorhanden (Forecast.Solar, Solcast)? Sonst `solar.yield_low` nur gegen das Vorjahr.
 
 ## Anhang: direkter Zugriff auf die Geräte (verworfen)
 

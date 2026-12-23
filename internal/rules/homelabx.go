@@ -1,6 +1,6 @@
 package rules
 
-// Homelab rules across services and over time (phase 13):
+// Homelab rules across services and over time:
 //
 //	system.storage_forecast      a storage fills up within weeks (history)
 //	backups.unsaved              new photos, documents, files since the last backup

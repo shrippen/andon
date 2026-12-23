@@ -17,7 +17,7 @@ the owner's machine has the rules through the global `CLAUDE.md` already and rea
 ## Zweck
 Selbst gehostetes Mehrbenutzer-Dashboard Andon: Startseite (Dashy-Ersatz) plus
 Auswertung von Kimai, Invoice Ninja, Snipe-IT, Dawarich mit Hinweisen.
-Plan und Entscheidungen: `ROADMAP.md`.
+Pläne: Issues auf Gitea. Entscheidungen: `ENTSCHEIDUNGEN.md`.
 
 Implementierung: Go (`net/http`, `html/template`, htmx für Fragment-Lazy-Load).
 Vollständig auf Go umgestellt; die frühere Python-Fassung ist nur noch in
@@ -62,7 +62,7 @@ Der Soll-Aufbau (Bausteine, Schichten, wo Neues hingehört, bekannte Abweichunge
 
 ## QA rule
 
-- Exploratory QA follows the user journeys in `QA.md`: play them in the browser against the demo (and the empty instance for the first start), note friction, illogical behaviour and bugs with evidence, and record the round in `ROADMAP.md`.
+- Exploratory QA follows the user journeys in `QA.md`: play them in the browser against the demo (and the empty instance for the first start), note friction, illogical behaviour and bugs with evidence, and record the round in an issue on Gitea.
 - A feature that adds or changes a flow adds or changes its journey in `QA.md`.
 
 ## Release

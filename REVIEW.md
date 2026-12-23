@@ -23,7 +23,7 @@ that matters is one a user sees, or one that costs data or trust:
 - **Breaks the install:** a migration failing on an existing database,
   a database or backup that no longer opens with `MASTER_KEY` + `.salt`.
 - **Stops the page:** a panic, a hung source blocking tile or scheduler.
-- **Lies:** docs, `ROADMAP.md`, `QA.md` or comments the code contradicts.
+- **Lies:** docs, `ENTSCHEIDUNGEN.md`, `QA.md` or comments the code contradicts.
 
 ## What to check in particular
 

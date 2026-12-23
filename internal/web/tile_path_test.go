@@ -1,7 +1,7 @@
 package web_test
 
-// From a connection to a tile on a board (ROADMAP "Reibung" #01) and the
-// new-connection flow (#02): library "Auf Board legen", empty board tips,
+// From a connection to a tile on a board and the
+// new-connection flow: library "Auf Board legen", empty board tips,
 // tiles offered after a green test, explained test errors, the test after
 // a new token, the grouped service picker.
 

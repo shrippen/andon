@@ -1,6 +1,6 @@
 # Entwurf: Fähigkeiten je Integration
 
-> Stand: umgesetzt 06.10.2026 (Abschnitt „Umsetzung“ am Ende nennt Abweichungen vom Entwurf). Anlass: ROADMAP „Regeln: noch umzusetzen“ → „Dawarich: Orte“.
+> Stand: umgesetzt 06.10.2026 (Abschnitt „Umsetzung“ am Ende nennt Abweichungen vom Entwurf). Anlass: der Orte-Abgleich Dawarich ↔ Kimai.
 
 ## Problem
 

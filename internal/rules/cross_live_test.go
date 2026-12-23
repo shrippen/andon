@@ -18,7 +18,7 @@ const crossWait = time.Minute
 
 // TestCrossRulesLive runs every rule across services against the local
 // instance's real data and logs its hints, to judge hits and false
-// alarms by eye (ROADMAP „Querregeln mit echten Daten“). Only reads.
+// alarms by eye. Only reads.
 // A rule must not panic on real data; what it finds is not asserted.
 //
 //	connections ─fetch─► datasets by service (Merge where several) ─► Cross rules ─► t.Log
