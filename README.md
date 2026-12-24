@@ -2,10 +2,11 @@
 
 Self-hosted, multi-user dashboard for an IT landscape and a freelance business. It replaces Dashy as the start page (links, status checks, search, RSS, clock, weather) and pulls data from **Kimai**, **Invoice Ninja**, **Snipe-IT** and **Dawarich** to turn it into hints and reminders.
 
-- Own login (password, TOTP, API tokens, invitations)
+- Own login (password, TOTP, passkeys, API tokens, invitations), optionally OIDC
+- Many more connections, e.g. Proxmox, Home Assistant, Gitea, Nextcloud, Paperless, Jidoka; concepts in [CONCEPTS.md](CONCEPTS.md) (German)
 - Users and teams, permissions down to single widgets, personal layouts
 - Configuration editor with history
-- GUI built from the [Kante design system](https://github.com/shrippen/shrippen.github.io) 1.4, vendored unchanged in `internal/web/static/vendor/kante/` (`tools/sync-design.sh` updates it); theme system on its tokens, only the Kante theme ships
+- GUI built from the [Kante design system](https://github.com/shrippen/Kante), vendored unchanged in `internal/web/static/vendor/kante/` (`tools/sync-design.sh` updates it); theme system on its tokens, only the Kante theme ships
 - German and English
 - Push notifications through an existing Apprise API instance
 - One Docker container, SQLite in `/data`, pure Go (no cgo — runs on a Raspberry Pi without a C toolchain)
@@ -83,7 +84,11 @@ Run as the same user (`-u` = your `PUID`), so no files end up owned by root.
 ```sh
 docker compose exec -u 10001 andon andon backup /data/backups
 docker compose exec -u 10001 andon andon rotate-key /run/secrets/new_master_key
+docker compose exec -u 10001 andon andon import --email you@example.com --dashy /data/conf.yml
 ```
+
+`import` puts boards from Andon YAML, or with `--dashy` a Dashy `conf.yml`,
+into that user's personal space.
 
 `rotate-key` writes `andon.db.rekeyed`, a copy with every secret
 re-encrypted under the new key; the live database stays as it is. The
